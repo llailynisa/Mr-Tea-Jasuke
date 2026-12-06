@@ -109,6 +109,15 @@ Input tidak valid tetap 422 dengan format default FastAPI (`detail` berupa list)
 | ---------------- | ------------------------------------------------------------------------- |
 | `GEMINI_API_KEY` | Wajib. Jangan di-hardcode atau di-commit. Tanpa ini `/chat` menjawab 503. |
 | `GEMINI_MODEL`   | Opsional, default `gemini-2.5-flash`.                                     |
+| `LLM_FALLBACK_ENABLED` | Opsional, default mati. `true` mengaktifkan fallback Gemini → Ollama. |
+| `OLLAMA_BASE_URL` | URL tunnel Ollama (mis. `https://xxx.trycloudflare.com`). Tanpa ini fallback dilewati walau flag aktif. |
+| `OLLAMA_MODEL`   | Opsional, default `qwen2.5:1.5b`.                                         |
+
+## Fallback Ollama (T14)
+
+Jika `LLM_FALLBACK_ENABLED=true` dan `OLLAMA_BASE_URL` terisi, `/chat` mencoba Gemini lebih dulu. Hanya bila Gemini gagal (`LLMError`) request diulang ke Ollama (`POST {OLLAMA_BASE_URL}/api/chat`, timeout 30 detik). `provider` dan `model` di response mengikuti yang benar-benar menjawab (`OLLAMA` / `qwen2.5:1.5b`). Jika keduanya gagal → 503 `MODEL_UNAVAILABLE`. Berlaku untuk semua rute yang memanggil LLM, termasuk SOP; penolakan dan "data tidak tersedia" tidak memanggil LLM sama sekali.
+
+Keterbatasan: model 1,5B lebih lemah dalam mengikuti aturan sitasi dan lebih rawan mengarang angka. Prompt tidak diubah. Tunnel (Colab T4 + Cloudflare quick tunnel, bagian Alfian) dibahas di `docs/ollama-colab.md`.
 
 Detail teknis: pemanggilan memakai `api_version="v1beta"` secara eksplisit. Tanpa itu, `HttpOptions(timeout=...)` mengembalikan ke `v1` dan `system_instruction` ditolak dengan error 400. Timeout 20 detik, `temperature` 0,2, `max_output_tokens` 600.
 
@@ -117,10 +126,11 @@ Detail teknis: pemanggilan memakai `api_version="v1beta"` secara eksplisit. Tanp
 ```
 app/llm/base.py       LLMError
 app/llm/gemini.py     GeminiProvider (client dibuat saat request pertama)
+app/llm/ollama.py     OllamaProvider (HTTP ke OLLAMA_BASE_URL)
 app/chat/schemas.py   skema Pydantic request/response
 app/chat/prompts.py   prompt sistem, teks penolakan, penyusun data context
-app/chat/service.py   alur intent → rute → jawaban, stub retrieve()
-app/chat/router.py    APIRouter POST /chat, dependency get_provider
+app/chat/service.py   alur intent → rute → jawaban, fallback antar-provider
+app/chat/router.py    APIRouter POST /chat, build_providers (flag fallback), get_provider
 tests/test_chat.py    tes endpoint dengan provider palsu
 ```
 
