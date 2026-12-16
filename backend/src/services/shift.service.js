@@ -161,48 +161,45 @@ async function backfillPreviousDayRecap(todayDate) {
 
 export async function openShift({ shiftNumber, userId }) {
   const todayDate = getJakartaDateOnly();
+  const createdShift = await shiftRepository.runInTransaction(async (tx) => {
+    // Advisory lock juga melindungi kasus ketika belum ada baris OPEN untuk dikunci.
+    await shiftRepository.lockShiftOpening(tx);
 
-  // 1. Tidak boleh ada shift lain yang masih OPEN
-  const existingOpenShift = await shiftRepository.findLatestOpen();
-
-  if (existingOpenShift) {
-    const openDateStr = toDateString(existingOpenShift.date);
-    const isStale = openDateStr < getJakartaDateString();
-
-    throw ApiError.conflict(
-      isStale
-        ? `Shift ${existingOpenShift.shiftNumber} tanggal ${openDateStr} masih OPEN dan belum ditutup. ` +
-            'Tutup shift tersebut (input stok fisik) terlebih dahulu sebelum membuka shift baru.'
-        : `Masih ada shift ${existingOpenShift.shiftNumber} yang berstatus OPEN. Tutup shift aktif terlebih dahulu.`
-    );
-  }
-
-  // 2. Validasi urutan shift pada tanggal hari ini (Asia/Jakarta)
-  const todayShifts = await shiftRepository.findByDate(todayDate);
-
-  const duplicateShift = todayShifts.find((s) => s.shiftNumber === shiftNumber);
-  if (duplicateShift) {
-    throw ApiError.conflict(`Shift ${shiftNumber} pada hari ini sudah pernah dibuka.`);
-  }
-
-  if (shiftNumber === 1 && todayShifts.length > 0) {
-    throw ApiError.conflict('Shift 1 hanya dapat dibuka sebagai shift pertama pada hari berjalan.');
-  }
-
-  if (shiftNumber > 1) {
-    const prevShift = todayShifts.find((s) => s.shiftNumber === shiftNumber - 1);
-    if (!prevShift || prevShift.status !== SHIFT_STATUS.CLOSED) {
+    const existingOpenShift = await shiftRepository.findLatestOpen(tx);
+    if (existingOpenShift) {
+      const openDateStr = toDateString(existingOpenShift.date);
+      const isStale = openDateStr < getJakartaDateString();
       throw ApiError.conflict(
-        `Shift ${shiftNumber} hanya dapat dibuka setelah Shift ${shiftNumber - 1} selesai ditutup.`
+        isStale
+          ? `Shift ${existingOpenShift.shiftNumber} tanggal ${openDateStr} masih OPEN dan belum ditutup. ` +
+              'Tutup shift tersebut (input stok fisik) terlebih dahulu sebelum membuka shift baru.'
+          : `Masih ada shift ${existingOpenShift.shiftNumber} yang berstatus OPEN. Tutup shift aktif terlebih dahulu.`
       );
     }
-  }
 
-  const createdShift = await shiftRepository.create({
-    date: todayDate,
-    shiftNumber,
-    status: SHIFT_STATUS.OPEN,
-    openedById: userId,
+    const todayShifts = await shiftRepository.findByDate(todayDate, tx);
+    const duplicateShift = todayShifts.find((s) => s.shiftNumber === shiftNumber);
+    if (duplicateShift) {
+      throw ApiError.conflict(`Shift ${shiftNumber} pada hari ini sudah pernah dibuka.`);
+    }
+    if (shiftNumber === 1 && todayShifts.length > 0) {
+      throw ApiError.conflict('Shift 1 hanya dapat dibuka sebagai shift pertama pada hari berjalan.');
+    }
+    if (shiftNumber > 1) {
+      const prevShift = todayShifts.find((s) => s.shiftNumber === shiftNumber - 1);
+      if (!prevShift || prevShift.status !== SHIFT_STATUS.CLOSED) {
+        throw ApiError.conflict(
+          `Shift ${shiftNumber} hanya dapat dibuka setelah Shift ${shiftNumber - 1} selesai ditutup.`
+        );
+      }
+    }
+
+    return shiftRepository.create({
+      date: todayDate,
+      shiftNumber,
+      status: SHIFT_STATUS.OPEN,
+      openedById: userId,
+    }, tx);
   });
 
   if (shiftNumber === 1) {

@@ -224,7 +224,7 @@ export interface CancelOrderArgs {
   alasan: string
 }
 
-/** POST /orders/:id/cancel (OWNER, atau karyawan pembuat pesanan). Hanya saat shift pesanan masih OPEN. */
+/** POST /orders/:id/cancel (OWNER). Hanya saat shift pesanan masih OPEN. */
 export function useCancelOrder() {
   const qc = useQueryClient()
   return useMutation({
