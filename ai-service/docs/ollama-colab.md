@@ -45,6 +45,20 @@ print(url or "tetap gagal")
 
 `--http-host-header localhost:11434` dipakai karena Ollama bisa menolak request dengan header `Host` asing. Biarkan notebook tetap terbuka dan jangan menjalankan ulang sel 2 setelah URL didapat.
 
+### Alternatif: tunnel ngrok (T14)
+
+Jika Cloudflare kena 429, ngrok bisa dipakai. Authtoken hanya disimpan di Colab, jangan di repo.
+
+```python
+!pip install -q pyngrok
+from pyngrok import ngrok
+ngrok.set_auth_token("<AUTHTOKEN_NGROK>")
+tunnel = ngrok.connect(11434, "http", host_header="localhost:11434")
+print(tunnel.public_url)
+```
+
+Isi `OLLAMA_BASE_URL` dengan URL `https://...ngrok-free.app` (tanpa garis miring di akhir) dan set `LLM_FALLBACK_ENABLED=true`. Uji dengan `curl` seperti bagian 2. Tunnel ngrok gratis dapat berubah URL setiap kali dijalankan ulang, jadi perbarui environment Render sebelum demo.
+
 ## 2. Cek cepat dari laptop
 
 ```bash
@@ -116,4 +130,4 @@ Simpan memicu restart service; tunggu cold start sebelum menguji. URL tunnel han
 - **Angka.** Model kecil lebih rawan mengarang angka. Satu sampel benar belum cukup; periksa angka terhadap `context` pada setiap uji.
 - **Tidak ada jaminan uptime.** Sesi Colab bisa putus (idle timeout, batas durasi, T4 tidak dijamin) dan quick tunnel tanpa jaminan. Fallback bersifat *best effort*: jika Ollama tidak terjangkau, `/chat` tetap mencoba Gemini dan hanya 503 bila keduanya gagal.
 - **Syarat penggunaan Colab** untuk penggunaan sebagai server lewat tunnel belum dipastikan; periksa sebelum mengandalkannya.
-- **Timeout Ollama** (`_TIMEOUT_S = 30` di `app/llm/ollama.py`) masih tebakan awal. Pada uji, Ollama menjawab dalam sekitar 1–1,5 detik saat model hangat.
+- **Timeout Ollama** (`_TIMEOUT_S = 90` di `app/llm/ollama.py`) perlu lebih besar dari panggilan dingin pertama yang bisa mencapai puluhan detik. Saat model hangat, Ollama menjawab dalam sekitar 0,5–1,5 detik.
