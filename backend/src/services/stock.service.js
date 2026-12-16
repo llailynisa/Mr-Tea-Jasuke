@@ -3,11 +3,15 @@ import env from '../config/env.js';
 import { requestStockRisk } from '../integrations/aiClient.js';
 import ApiError from '../utils/ApiError.js';
 import { buildForecastPayload } from './forecast.service.js';
-import { ERROR_CODES, MOVEMENT_TYPES, ORDER_STATUS, STOCK_STATUS } from '../utils/constants.js';
+import {
+  ERROR_CODES,
+  INFERENCE_TYPES,
+  MOVEMENT_TYPES,
+  ORDER_STATUS,
+  STOCK_STATUS,
+} from '../utils/constants.js';
 import { getJakartaDayRange } from '../utils/date.js';
 import { formatIngredient } from './ingredient.service.js';
-import { buildForecastPayload } from './forecast.service.js';
-import { requestStockRisk } from '../integrations/aiClient.js';
 import * as ingredientRepository from '../repositories/ingredient.repository.js';
 import * as shiftRepository from '../repositories/shift.repository.js';
 import * as stockRepository from '../repositories/stock.repository.js';
@@ -246,7 +250,38 @@ export async function getDailyStockSummary({ date } = {}) {
       };
     }
 
-  return movements.map(formatStockMovement);
+    const openingStock = Number(countsForIng[0].openingStock);
+    const incomingStock = Number(
+      countsForIng.reduce((sum, c) => sum + Number(c.incomingStock), 0).toFixed(2)
+    );
+    const usedStock = Number(
+      countsForIng.reduce((sum, c) => sum + Number(c.usedStock), 0).toFixed(2)
+    );
+    const expectedStock = Number((openingStock + incomingStock - usedStock).toFixed(2));
+    const physicalStock = Number(countsForIng[countsForIng.length - 1].physicalStock);
+    const difference = Number(
+      countsForIng.reduce((sum, c) => sum + Number(c.difference), 0).toFixed(2)
+    );
+
+    return {
+      ingredientId: ing.id,
+      code: ing.code,
+      name: ing.name,
+      unit: ing.unit,
+      openingStock,
+      incomingStock,
+      usedStock,
+      expectedStock,
+      physicalStock,
+      difference,
+    };
+  });
+
+  return {
+    date: targetDateStr,
+    shiftsCount: shifts.length,
+    items: summary,
+  };
 }
 
 export async function listDailyStock({ date, ingredientId }) {
@@ -355,18 +390,4 @@ export async function listDailyStock({ date, ingredientId }) {
       dataSource: ingredient.dataSource,
     };
   });
-}
-
-export async function getStockRisk() {
-  if (!env.features.stockRiskModel) {
-    throw new ApiError({
-      statusCode: 404,
-      message: 'Fitur prediksi risiko stok sedang dinonaktifkan',
-      code: ERROR_CODES.FEATURE_DISABLED,
-    });
-  }
-
-  const payload = await buildForecastPayload();
-  const { data } = await requestStockRisk(payload);
-  return data;
 }

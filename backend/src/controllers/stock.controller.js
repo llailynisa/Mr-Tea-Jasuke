@@ -83,15 +83,4 @@ export async function getDailyStock(req, res, next) {
   }
 }
 
-export async function getStockRisk(_req, res, next) {
-  try {
-    const risks = await stockService.getStockRisk();
 
-    return sendSuccess(res, {
-      message: 'Prediksi risiko stok berhasil diambil',
-      data: risks,
-    });
-  } catch (err) {
-    return next(err);
-  }
-}
