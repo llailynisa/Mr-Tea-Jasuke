@@ -292,6 +292,39 @@ components:
               totalQty:
                 type: integer
                 example: 59
+        forecast:
+          nullable: true
+          type: object
+          description: Forecast sukses terbaru, hanya dikirim untuk OWNER; null jika belum tersedia.
+          properties:
+            targetDate:
+              type: string
+              format: date
+              nullable: true
+            generatedAt:
+              type: string
+              format: date-time
+            predictions:
+              type: array
+              items:
+                type: object
+                properties:
+                  ingredientId:
+                    type: integer
+                  ingredientCode:
+                    type: string
+                  ingredientName:
+                    type: string
+                  unit:
+                    type: string
+                  predictedQty:
+                    type: number
+                  currentStock:
+                    type: number
+                  minStock:
+                    type: number
+                  recommendedRestock:
+                    type: number
     ChatRequest:
       type: object
       required: [message]

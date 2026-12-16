@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import prisma from '../config/prisma.js';
 import { requestChat } from '../integrations/aiClient.js';
 import { getJakartaDateString, getJakartaDayRange } from '../utils/date.js';
 import { INFERENCE_TYPES, ROLES, STOCK_STATUS } from '../utils/constants.js';
@@ -63,12 +64,40 @@ async function buildChatContext({ role }) {
     .sort((a, b) => b.totalQty - a.totalQty)
     .slice(0, 5);
 
+  let forecast = null;
+  try {
+    const latestForecast = await prisma.inferenceLog.findFirst({
+      where: {
+        type: INFERENCE_TYPES.FORECAST,
+        status: 'SUCCESS',
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        requestPayload: true,
+        responsePayload: true,
+        createdAt: true,
+      },
+    });
+
+    if (latestForecast) {
+      const response = latestForecast.responsePayload ?? {};
+      forecast = {
+        targetDate: response.targetDate ?? latestForecast.requestPayload?.targetDate ?? null,
+        generatedAt: latestForecast.createdAt,
+        predictions: Array.isArray(response.predictions) ? response.predictions : [],
+      };
+    }
+  } catch {
+    // Chat tetap tersedia saat riwayat forecast tidak dapat diakses.
+  }
+
   return {
     asOf: new Date().toISOString(),
     stock,
     todayRevenue,
     todayOrders: todayOrders.length,
     topMenu,
+    forecast,
   };
 }
 

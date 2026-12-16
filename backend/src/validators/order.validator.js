@@ -85,3 +85,5 @@ export const orderIdParamSchema = {
     }),
   }),
 };
+
+export const cancelOrderSchema = orderIdParamSchema;

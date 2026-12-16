@@ -1,3 +1,4 @@
+import prisma from '../config/prisma.js';
 import { requestForecast } from '../integrations/aiClient.js';
 import ApiError from '../utils/ApiError.js';
 import { getJakartaDateString, getJakartaDayRange } from '../utils/date.js';
@@ -14,10 +15,7 @@ function addDaysToDateString(dateStr, days) {
 }
 
 export async function buildForecastPayload(historyDays = 14, requestedTargetDate) {
-  const activeIngredients = await prisma.ingredient.findMany({
-    where: { isActive: true },
-    orderBy: { id: 'asc' },
-  });
+  const activeIngredients = await ingredientRepository.findAllActive();
 
   const todayStr = getJakartaDateString(new Date());
   const nextDay = addDaysToDateString(todayStr, 1);

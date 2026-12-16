@@ -3,11 +3,9 @@ import env from '../config/env.js';
 import { requestStockRisk } from '../integrations/aiClient.js';
 import ApiError from '../utils/ApiError.js';
 import { buildForecastPayload } from './forecast.service.js';
-import { ERROR_CODES, MOVEMENT_TYPES, ORDER_STATUS, STOCK_STATUS } from '../utils/constants.js';
+import { ERROR_CODES, INFERENCE_TYPES, MOVEMENT_TYPES, ORDER_STATUS, STOCK_STATUS } from '../utils/constants.js';
 import { getJakartaDayRange } from '../utils/date.js';
 import { formatIngredient } from './ingredient.service.js';
-import { buildForecastPayload } from './forecast.service.js';
-import { requestStockRisk } from '../integrations/aiClient.js';
 import * as ingredientRepository from '../repositories/ingredient.repository.js';
 import * as shiftRepository from '../repositories/shift.repository.js';
 import * as stockRepository from '../repositories/stock.repository.js';
@@ -26,7 +24,6 @@ export function formatLowStockItem(ingredient) {
     status: formatted.status,
   };
 }
-
 export function formatStockMovement(movement) {
   return {
     id: movement.id,
@@ -216,39 +213,6 @@ export async function listStockMovements({ ingredientId, date, type, page = 1, l
   };
 }
 
-export async function getDailyStockSummary({ date } = {}) {
-  const targetDateStr = date || getJakartaDateString(new Date());
-  const dateObj = new Date(`${targetDateStr}T00:00:00.000Z`);
-
-  const [ingredients, shifts] = await Promise.all([
-    ingredientRepository.findAllActive(),
-    shiftRepository.findByDateDetailed(dateObj),
-  ]);
-
-  const summary = ingredients.map((ing) => {
-    const countsForIng = shifts
-      .map((s) => s.stockCounts.find((sc) => sc.ingredientId === ing.id))
-      .filter(Boolean);
-
-    if (countsForIng.length === 0) {
-      const current = Number(ing.currentStock);
-      return {
-        ingredientId: ing.id,
-        code: ing.code,
-        name: ing.name,
-        unit: ing.unit,
-        openingStock: current,
-        incomingStock: 0,
-        usedStock: 0,
-        expectedStock: current,
-        physicalStock: current,
-        difference: 0,
-      };
-    }
-
-  return movements.map(formatStockMovement);
-}
-
 export async function listDailyStock({ date, ingredientId }) {
   const day = new Date(`${date}T00:00:00.000Z`);
   const { start, end } = getJakartaDayRange(date);
@@ -355,18 +319,4 @@ export async function listDailyStock({ date, ingredientId }) {
       dataSource: ingredient.dataSource,
     };
   });
-}
-
-export async function getStockRisk() {
-  if (!env.features.stockRiskModel) {
-    throw new ApiError({
-      statusCode: 404,
-      message: 'Fitur prediksi risiko stok sedang dinonaktifkan',
-      code: ERROR_CODES.FEATURE_DISABLED,
-    });
-  }
-
-  const payload = await buildForecastPayload();
-  const { data } = await requestStockRisk(payload);
-  return data;
 }
