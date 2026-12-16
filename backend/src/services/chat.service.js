@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import prisma from '../config/prisma.js';
 import { requestChat } from '../integrations/aiClient.js';
 import { getJakartaDateString, getJakartaDayRange } from '../utils/date.js';
 import { INFERENCE_TYPES, ROLES, STOCK_STATUS } from '../utils/constants.js';

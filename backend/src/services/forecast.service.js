@@ -1,3 +1,4 @@
+import prisma from '../config/prisma.js';
 import { requestForecast } from '../integrations/aiClient.js';
 import ApiError from '../utils/ApiError.js';
 import { getJakartaDateString, getJakartaDayRange } from '../utils/date.js';
