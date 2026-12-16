@@ -228,9 +228,28 @@ describe("OpenAPI boundary mappers", () => {
     expect(perkiraan.evaluasi?.dampakFitur).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ fitur: "lag", maeTanpa: 41.8, maeDengan: 29.4, rmseTanpa: 55.2, rmseDengan: 38.9 }),
-        expect.objectContaining({ fitur: "hari_dalam_minggu", maeTanpa: 0, maeDengan: 29.4, rmseTanpa: 0, rmseDengan: 38.9 }),
+        expect.objectContaining({ fitur: "hari_dalam_minggu", maeTanpa: 41.8, maeDengan: 29.4, rmseTanpa: 55.2, rmseDengan: 38.9 }),
       ]),
     )
+  })
+
+  it("menggabungkan lag_1 dan lag_7 menjadi satu baris dampak fitur", () => {
+    const perkiraan = mapPerkiraan({
+      targetDate: "2026-11-23",
+      modelVersion: "v1",
+      selectedModel: "terpilih_per_bahan",
+      metrics: { name: "terpilih_per_bahan", mae: 20, rmse: 30, features: ["lag_1", "lag_7", "day_of_week", "channel"], type: "MODEL" as const },
+      modelComparison: [
+        { name: "baseline_ma7", mae: 40, rmse: 50, features: [], type: "BASELINE" as const },
+        { name: "linear_dasar", mae: 35, rmse: 45, features: ["lag_1"], type: "MODEL" as const },
+        { name: "ridge_t8", mae: 25, rmse: 35, features: ["lag_1", "lag_7", "day_of_week", "channel"], type: "MODEL" as const },
+        { name: "terpilih_per_bahan", mae: 20, rmse: 30, features: ["lag_1", "lag_7", "day_of_week", "channel"], type: "MODEL" as const },
+      ],
+      predictions: [],
+    })
+    const dampak = perkiraan.evaluasi?.dampakFitur ?? []
+    expect(dampak.filter((item) => item.fitur === "lag")).toHaveLength(1)
+    expect(dampak.find((item) => item.fitur === "lag")).toMatchObject({ maeTanpa: 40, maeDengan: 20, rmseTanpa: 50, rmseDengan: 30 })
   })
 
   it("tidak membuat evaluasi bila modelComparison tidak ada di respons", () => {

@@ -32,6 +32,11 @@ export default function ForecastPage() {
       ) : (
         <div className="grid gap-4">
           {data.sumberData !== "asli" && <SimulasiBanner>Perkiraan ini dilatih memakai data simulasi. Gunakan sebagai gambaran, bukan patokan pasti.</SimulasiBanner>}
+          {data.peringatan.length > 0 && (
+            <p role="status" className="rounded-lg border border-warn/30 bg-warn-muda px-3.5 py-3 text-sm text-warn">
+              {data.peringatan.join(" ")}
+            </p>
+          )}
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:items-start">
             <TabelPerkiraan data={data} />
             <ErrorBoundary><GrafikPemakaian data={data} /></ErrorBoundary>

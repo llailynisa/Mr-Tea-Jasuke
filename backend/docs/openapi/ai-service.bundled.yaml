@@ -13,9 +13,10 @@ info:
     \ sebelum sesi demo.\n- Fallback Gemini ke Ollama dilakukan DI DALAM FastAPI (T14); Express hanya\
     \ membaca field `provider`.\n- Model tidak dilatih ulang otomatis; data latih adalah dataset DS (2026-09-01\
     \ s.d. 2026-11-14).\n\n**Peran data**\n- `/forecast`: target adalah pemakaian bahan harian pada `targetDate`\
-    \ (setara `kebutuhan_besok_aktual`\n  pada log stok harian). Hanya H+1 dari tanggal terakhir di `history`.\n\
+    \ (setara `kebutuhan_besok_aktual`\n  pada log stok harian). `targetDate` wajib setelah tanggal\
+    \ terakhir di `history`; jarak lebih dari H+1 hari tetap diproses dengan `warnings`.\n\
     - Fitur lag/hari-dalam-minggu/kanal dibentuk FastAPI dari `history`. Jika `history` kosong atau kurang\n\
-    \  dari 7 hari, FastAPI memakai data latih sebagai pengganti dan menambahkan `warnings`.\n"
+    \  dari 8 hari, FastAPI memakai data latih sebagai pengganti dan menambahkan `warnings`.\n"
 servers:
 - url: http://localhost:8000
   description: Local Development Server
@@ -235,7 +236,7 @@ components:
         targetDate:
           type: string
           format: date
-          description: Harus H+1 dari tanggal terakhir pada history; selain itu 422
+          description: Harus setelah tanggal terakhir pada history; tanggal yang sama atau lebih lama menghasilkan 422. Jarak lebih dari H+1 diberi warnings.
           example: '2026-11-15'
         ingredients:
           type: array
@@ -1035,7 +1036,7 @@ components:
       type: object
       description: 'Perkiraan pemakaian bahan baku harian. predictedQty adalah total pemakaian bahan pada
         targetDate, sama dengan kolom kebutuhan_besok_aktual pada 5_log_stok_harian_bahan (pemakaian_sistem
-        hari berikutnya). Hanya H+1 yang didukung.
+        hari berikutnya). targetDate harus setelah tanggal terakhir history; jarak lebih dari H+1 tetap diproses dengan warnings.
 
         '
       properties:
@@ -1045,7 +1046,7 @@ components:
           example: '2026-11-15'
         warnings:
           type: array
-          description: 'Peringatan non-fatal, mis. riwayat kurang dari 7 hari sehingga fitur lag diambil
+          description: 'Peringatan non-fatal, mis. riwayat kurang dari 14 hari sehingga fitur lag diambil
             dari dataset pelatihan. Frontend menampilkannya di halaman Perkiraan Belanja.
 
             '
@@ -1058,7 +1059,7 @@ components:
         selectedModel:
           type: string
           description: Nama model dari modelComparison yang dipakai untuk predictions
-          example: ridge_lag_dow_channel
+          example: terpilih_per_bahan
         metrics:
           $ref: '#/components/schemas/ModelMetric'
         modelComparison:
@@ -1100,6 +1101,23 @@ components:
                 type: number
                 description: max(0, predictedQty + minStock - currentStock), dihitung FastAPI
                 example: 6102.7
+        skipped:
+          type: array
+          description: Bahan yang tidak ikut diprediksi beserta alasannya
+          items:
+            type: object
+            required: [ingredientId, ingredientCode, reason]
+            properties:
+              ingredientId:
+                type: integer
+                example: 6
+              ingredientCode:
+                type: string
+                example: BHN-06
+              reason:
+                type: string
+                enum: [INSUFFICIENT_HISTORY, MODEL_NOT_FOUND]
+                example: INSUFFICIENT_HISTORY
     ModelMetric:
       type: object
       description: MAE dan RMSE dihitung pada data uji berbasis urutan waktu (tanpa data leakage). Cara
@@ -1107,7 +1125,7 @@ components:
       properties:
         name:
           type: string
-          example: ridge_lag_dow_channel
+          example: terpilih_per_bahan
         type:
           type: string
           enum:

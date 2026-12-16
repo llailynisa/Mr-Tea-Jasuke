@@ -9,6 +9,11 @@ import * as shiftRepository from '../repositories/shift.repository.js';
 import * as stockRepository from '../repositories/stock.repository.js';
 import { formatIngredient } from './ingredient.service.js';
 import { generateDailyRecap } from './recap.service.js';
+import * as shiftRepository from '../repositories/shift.repository.js';
+import * as menuRepository from '../repositories/menu.repository.js';
+import * as ingredientRepository from '../repositories/ingredient.repository.js';
+import * as stockRepository from '../repositories/stock.repository.js';
+import * as orderRepository from '../repositories/order.repository.js';
 
 export function formatOrder(order) {
   return {
