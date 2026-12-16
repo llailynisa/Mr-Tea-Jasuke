@@ -1,0 +1,678 @@
+{
+  "version": "v1",
+  "sumber": "5_log_stok_harian_bahan_clean.csv + 3_transaksi_penjualan_shift_clean.csv (7 hari terakhir dataset latih)",
+  "days": [
+    {
+      "date": "2026-11-08",
+      "usage": [
+        {
+          "ingredientCode": "BHN-01",
+          "ingredientName": "Daun Teh",
+          "unit": "gram",
+          "usedStock": 476.0
+        },
+        {
+          "ingredientCode": "BHN-02",
+          "ingredientName": "Gula Pasir",
+          "unit": "gram",
+          "usedStock": 2830.0
+        },
+        {
+          "ingredientCode": "BHN-03",
+          "ingredientName": "Air Galon",
+          "unit": "ml",
+          "usedStock": 25030.0
+        },
+        {
+          "ingredientCode": "BHN-04",
+          "ingredientName": "Es Batu",
+          "unit": "gram",
+          "usedStock": 14320.0
+        },
+        {
+          "ingredientCode": "BHN-05",
+          "ingredientName": "Cup M",
+          "unit": "pcs",
+          "usedStock": 109.0
+        },
+        {
+          "ingredientCode": "BHN-06",
+          "ingredientName": "Cup L (Jumbo)",
+          "unit": "pcs",
+          "usedStock": 3.0
+        },
+        {
+          "ingredientCode": "BHN-07",
+          "ingredientName": "Cup Jasuke",
+          "unit": "pcs",
+          "usedStock": 3.0
+        },
+        {
+          "ingredientCode": "BHN-08",
+          "ingredientName": "Sedotan & Kresek",
+          "unit": "pcs",
+          "usedStock": 116.0
+        },
+        {
+          "ingredientCode": "BHN-09",
+          "ingredientName": "Jagung Manis",
+          "unit": "gram",
+          "usedStock": 360.0
+        },
+        {
+          "ingredientCode": "BHN-10",
+          "ingredientName": "Keju Parut & Moza",
+          "unit": "gram",
+          "usedStock": 75.0
+        },
+        {
+          "ingredientCode": "BHN-11",
+          "ingredientName": "Susu Kental Manis",
+          "unit": "ml",
+          "usedStock": 215.0
+        },
+        {
+          "ingredientCode": "BHN-12",
+          "ingredientName": "Bubuk Varian (Milo/Nutrisari/Kopi/Matcha)",
+          "unit": "gram",
+          "usedStock": 378.0
+        },
+        {
+          "ingredientCode": "BHN-13",
+          "ingredientName": "Pangsit Mentah",
+          "unit": "porsi",
+          "usedStock": 1.0
+        },
+        {
+          "ingredientCode": "BHN-14",
+          "ingredientName": "Cilok",
+          "unit": "porsi",
+          "usedStock": 1.0
+        },
+        {
+          "ingredientCode": "BHN-15",
+          "ingredientName": "Gas LPG",
+          "unit": "gram",
+          "usedStock": 615.0
+        }
+      ],
+      "shopeeShare": 0.1008
+    },
+    {
+      "date": "2026-11-09",
+      "usage": [
+        {
+          "ingredientCode": "BHN-01",
+          "ingredientName": "Daun Teh",
+          "unit": "gram",
+          "usedStock": 625.0
+        },
+        {
+          "ingredientCode": "BHN-02",
+          "ingredientName": "Gula Pasir",
+          "unit": "gram",
+          "usedStock": 3625.0
+        },
+        {
+          "ingredientCode": "BHN-03",
+          "ingredientName": "Air Galon",
+          "unit": "ml",
+          "usedStock": 31900.0
+        },
+        {
+          "ingredientCode": "BHN-04",
+          "ingredientName": "Es Batu",
+          "unit": "gram",
+          "usedStock": 18800.0
+        },
+        {
+          "ingredientCode": "BHN-05",
+          "ingredientName": "Cup M",
+          "unit": "pcs",
+          "usedStock": 145.0
+        },
+        {
+          "ingredientCode": "BHN-06",
+          "ingredientName": "Cup L (Jumbo)",
+          "unit": "pcs",
+          "usedStock": 0.0
+        },
+        {
+          "ingredientCode": "BHN-07",
+          "ingredientName": "Cup Jasuke",
+          "unit": "pcs",
+          "usedStock": 6.0
+        },
+        {
+          "ingredientCode": "BHN-08",
+          "ingredientName": "Sedotan & Kresek",
+          "unit": "pcs",
+          "usedStock": 157.0
+        },
+        {
+          "ingredientCode": "BHN-09",
+          "ingredientName": "Jagung Manis",
+          "unit": "gram",
+          "usedStock": 720.0
+        },
+        {
+          "ingredientCode": "BHN-10",
+          "ingredientName": "Keju Parut & Moza",
+          "unit": "gram",
+          "usedStock": 150.0
+        },
+        {
+          "ingredientCode": "BHN-11",
+          "ingredientName": "Susu Kental Manis",
+          "unit": "ml",
+          "usedStock": 210.0
+        },
+        {
+          "ingredientCode": "BHN-12",
+          "ingredientName": "Bubuk Varian (Milo/Nutrisari/Kopi/Matcha)",
+          "unit": "gram",
+          "usedStock": 411.0
+        },
+        {
+          "ingredientCode": "BHN-13",
+          "ingredientName": "Pangsit Mentah",
+          "unit": "porsi",
+          "usedStock": 7.0
+        },
+        {
+          "ingredientCode": "BHN-14",
+          "ingredientName": "Cilok",
+          "unit": "porsi",
+          "usedStock": 1.0
+        },
+        {
+          "ingredientCode": "BHN-15",
+          "ingredientName": "Gas LPG",
+          "unit": "gram",
+          "usedStock": 900.0
+        }
+      ],
+      "shopeeShare": 0.0123
+    },
+    {
+      "date": "2026-11-10",
+      "usage": [
+        {
+          "ingredientCode": "BHN-01",
+          "ingredientName": "Daun Teh",
+          "unit": "gram",
+          "usedStock": 516.0
+        },
+        {
+          "ingredientCode": "BHN-02",
+          "ingredientName": "Gula Pasir",
+          "unit": "gram",
+          "usedStock": 2930.0
+        },
+        {
+          "ingredientCode": "BHN-03",
+          "ingredientName": "Air Galon",
+          "unit": "ml",
+          "usedStock": 25910.0
+        },
+        {
+          "ingredientCode": "BHN-04",
+          "ingredientName": "Es Batu",
+          "unit": "gram",
+          "usedStock": 14800.0
+        },
+        {
+          "ingredientCode": "BHN-05",
+          "ingredientName": "Cup M",
+          "unit": "pcs",
+          "usedStock": 113.0
+        },
+        {
+          "ingredientCode": "BHN-06",
+          "ingredientName": "Cup L (Jumbo)",
+          "unit": "pcs",
+          "usedStock": 3.0
+        },
+        {
+          "ingredientCode": "BHN-07",
+          "ingredientName": "Cup Jasuke",
+          "unit": "pcs",
+          "usedStock": 2.0
+        },
+        {
+          "ingredientCode": "BHN-08",
+          "ingredientName": "Sedotan & Kresek",
+          "unit": "pcs",
+          "usedStock": 124.0
+        },
+        {
+          "ingredientCode": "BHN-09",
+          "ingredientName": "Jagung Manis",
+          "unit": "gram",
+          "usedStock": 240.0
+        },
+        {
+          "ingredientCode": "BHN-10",
+          "ingredientName": "Keju Parut & Moza",
+          "unit": "gram",
+          "usedStock": 55.0
+        },
+        {
+          "ingredientCode": "BHN-11",
+          "ingredientName": "Susu Kental Manis",
+          "unit": "ml",
+          "usedStock": 210.0
+        },
+        {
+          "ingredientCode": "BHN-12",
+          "ingredientName": "Bubuk Varian (Milo/Nutrisari/Kopi/Matcha)",
+          "unit": "gram",
+          "usedStock": 360.0
+        },
+        {
+          "ingredientCode": "BHN-13",
+          "ingredientName": "Pangsit Mentah",
+          "unit": "porsi",
+          "usedStock": 5.0
+        },
+        {
+          "ingredientCode": "BHN-14",
+          "ingredientName": "Cilok",
+          "unit": "porsi",
+          "usedStock": 1.0
+        },
+        {
+          "ingredientCode": "BHN-15",
+          "ingredientName": "Gas LPG",
+          "unit": "gram",
+          "usedStock": 685.0
+        }
+      ],
+      "shopeeShare": 0.2857
+    },
+    {
+      "date": "2026-11-11",
+      "usage": [
+        {
+          "ingredientCode": "BHN-01",
+          "ingredientName": "Daun Teh",
+          "unit": "gram",
+          "usedStock": 593.0
+        },
+        {
+          "ingredientCode": "BHN-02",
+          "ingredientName": "Gula Pasir",
+          "unit": "gram",
+          "usedStock": 3425.0
+        },
+        {
+          "ingredientCode": "BHN-03",
+          "ingredientName": "Air Galon",
+          "unit": "ml",
+          "usedStock": 30770.0
+        },
+        {
+          "ingredientCode": "BHN-04",
+          "ingredientName": "Es Batu",
+          "unit": "gram",
+          "usedStock": 18020.0
+        },
+        {
+          "ingredientCode": "BHN-05",
+          "ingredientName": "Cup M",
+          "unit": "pcs",
+          "usedStock": 116.0
+        },
+        {
+          "ingredientCode": "BHN-06",
+          "ingredientName": "Cup L (Jumbo)",
+          "unit": "pcs",
+          "usedStock": 15.0
+        },
+        {
+          "ingredientCode": "BHN-07",
+          "ingredientName": "Cup Jasuke",
+          "unit": "pcs",
+          "usedStock": 4.0
+        },
+        {
+          "ingredientCode": "BHN-08",
+          "ingredientName": "Sedotan & Kresek",
+          "unit": "pcs",
+          "usedStock": 137.0
+        },
+        {
+          "ingredientCode": "BHN-09",
+          "ingredientName": "Jagung Manis",
+          "unit": "gram",
+          "usedStock": 480.0
+        },
+        {
+          "ingredientCode": "BHN-10",
+          "ingredientName": "Keju Parut & Moza",
+          "unit": "gram",
+          "usedStock": 95.0
+        },
+        {
+          "ingredientCode": "BHN-11",
+          "ingredientName": "Susu Kental Manis",
+          "unit": "ml",
+          "usedStock": 200.0
+        },
+        {
+          "ingredientCode": "BHN-12",
+          "ingredientName": "Bubuk Varian (Milo/Nutrisari/Kopi/Matcha)",
+          "unit": "gram",
+          "usedStock": 415.0
+        },
+        {
+          "ingredientCode": "BHN-13",
+          "ingredientName": "Pangsit Mentah",
+          "unit": "porsi",
+          "usedStock": 1.0
+        },
+        {
+          "ingredientCode": "BHN-14",
+          "ingredientName": "Cilok",
+          "unit": "porsi",
+          "usedStock": 1.0
+        },
+        {
+          "ingredientCode": "BHN-15",
+          "ingredientName": "Gas LPG",
+          "unit": "gram",
+          "usedStock": 720.0
+        }
+      ],
+      "shopeeShare": 0.0071
+    },
+    {
+      "date": "2026-11-12",
+      "usage": [
+        {
+          "ingredientCode": "BHN-01",
+          "ingredientName": "Daun Teh",
+          "unit": "gram",
+          "usedStock": 519.0
+        },
+        {
+          "ingredientCode": "BHN-02",
+          "ingredientName": "Gula Pasir",
+          "unit": "gram",
+          "usedStock": 2970.0
+        },
+        {
+          "ingredientCode": "BHN-03",
+          "ingredientName": "Air Galon",
+          "unit": "ml",
+          "usedStock": 26220.0
+        },
+        {
+          "ingredientCode": "BHN-04",
+          "ingredientName": "Es Batu",
+          "unit": "gram",
+          "usedStock": 14280.0
+        },
+        {
+          "ingredientCode": "BHN-05",
+          "ingredientName": "Cup M",
+          "unit": "pcs",
+          "usedStock": 116.0
+        },
+        {
+          "ingredientCode": "BHN-06",
+          "ingredientName": "Cup L (Jumbo)",
+          "unit": "pcs",
+          "usedStock": 2.0
+        },
+        {
+          "ingredientCode": "BHN-07",
+          "ingredientName": "Cup Jasuke",
+          "unit": "pcs",
+          "usedStock": 5.0
+        },
+        {
+          "ingredientCode": "BHN-08",
+          "ingredientName": "Sedotan & Kresek",
+          "unit": "pcs",
+          "usedStock": 125.0
+        },
+        {
+          "ingredientCode": "BHN-09",
+          "ingredientName": "Jagung Manis",
+          "unit": "gram",
+          "usedStock": 600.0
+        },
+        {
+          "ingredientCode": "BHN-10",
+          "ingredientName": "Keju Parut & Moza",
+          "unit": "gram",
+          "usedStock": 100.0
+        },
+        {
+          "ingredientCode": "BHN-11",
+          "ingredientName": "Susu Kental Manis",
+          "unit": "ml",
+          "usedStock": 125.0
+        },
+        {
+          "ingredientCode": "BHN-12",
+          "ingredientName": "Bubuk Varian (Milo/Nutrisari/Kopi/Matcha)",
+          "unit": "gram",
+          "usedStock": 315.0
+        },
+        {
+          "ingredientCode": "BHN-13",
+          "ingredientName": "Pangsit Mentah",
+          "unit": "porsi",
+          "usedStock": 4.0
+        },
+        {
+          "ingredientCode": "BHN-14",
+          "ingredientName": "Cilok",
+          "unit": "porsi",
+          "usedStock": 3.0
+        },
+        {
+          "ingredientCode": "BHN-15",
+          "ingredientName": "Gas LPG",
+          "unit": "gram",
+          "usedStock": 730.0
+        }
+      ],
+      "shopeeShare": 0.0
+    },
+    {
+      "date": "2026-11-13",
+      "usage": [
+        {
+          "ingredientCode": "BHN-01",
+          "ingredientName": "Daun Teh",
+          "unit": "gram",
+          "usedStock": 407.0
+        },
+        {
+          "ingredientCode": "BHN-02",
+          "ingredientName": "Gula Pasir",
+          "unit": "gram",
+          "usedStock": 2605.0
+        },
+        {
+          "ingredientCode": "BHN-03",
+          "ingredientName": "Air Galon",
+          "unit": "ml",
+          "usedStock": 23050.0
+        },
+        {
+          "ingredientCode": "BHN-04",
+          "ingredientName": "Es Batu",
+          "unit": "gram",
+          "usedStock": 13590.0
+        },
+        {
+          "ingredientCode": "BHN-05",
+          "ingredientName": "Cup M",
+          "unit": "pcs",
+          "usedStock": 100.0
+        },
+        {
+          "ingredientCode": "BHN-06",
+          "ingredientName": "Cup L (Jumbo)",
+          "unit": "pcs",
+          "usedStock": 3.0
+        },
+        {
+          "ingredientCode": "BHN-07",
+          "ingredientName": "Cup Jasuke",
+          "unit": "pcs",
+          "usedStock": 3.0
+        },
+        {
+          "ingredientCode": "BHN-08",
+          "ingredientName": "Sedotan & Kresek",
+          "unit": "pcs",
+          "usedStock": 109.0
+        },
+        {
+          "ingredientCode": "BHN-09",
+          "ingredientName": "Jagung Manis",
+          "unit": "gram",
+          "usedStock": 360.0
+        },
+        {
+          "ingredientCode": "BHN-10",
+          "ingredientName": "Keju Parut & Moza",
+          "unit": "gram",
+          "usedStock": 75.0
+        },
+        {
+          "ingredientCode": "BHN-11",
+          "ingredientName": "Susu Kental Manis",
+          "unit": "ml",
+          "usedStock": 155.0
+        },
+        {
+          "ingredientCode": "BHN-12",
+          "ingredientName": "Bubuk Varian (Milo/Nutrisari/Kopi/Matcha)",
+          "unit": "gram",
+          "usedStock": 476.0
+        },
+        {
+          "ingredientCode": "BHN-13",
+          "ingredientName": "Pangsit Mentah",
+          "unit": "porsi",
+          "usedStock": 3.0
+        },
+        {
+          "ingredientCode": "BHN-14",
+          "ingredientName": "Cilok",
+          "unit": "porsi",
+          "usedStock": 0.0
+        },
+        {
+          "ingredientCode": "BHN-15",
+          "ingredientName": "Gas LPG",
+          "unit": "gram",
+          "usedStock": 590.0
+        }
+      ],
+      "shopeeShare": 0.0089
+    },
+    {
+      "date": "2026-11-14",
+      "usage": [
+        {
+          "ingredientCode": "BHN-01",
+          "ingredientName": "Daun Teh",
+          "unit": "gram",
+          "usedStock": 574.0
+        },
+        {
+          "ingredientCode": "BHN-02",
+          "ingredientName": "Gula Pasir",
+          "unit": "gram",
+          "usedStock": 3295.0
+        },
+        {
+          "ingredientCode": "BHN-03",
+          "ingredientName": "Air Galon",
+          "unit": "ml",
+          "usedStock": 29080.0
+        },
+        {
+          "ingredientCode": "BHN-04",
+          "ingredientName": "Es Batu",
+          "unit": "gram",
+          "usedStock": 17240.0
+        },
+        {
+          "ingredientCode": "BHN-05",
+          "ingredientName": "Cup M",
+          "unit": "pcs",
+          "usedStock": 129.0
+        },
+        {
+          "ingredientCode": "BHN-06",
+          "ingredientName": "Cup L (Jumbo)",
+          "unit": "pcs",
+          "usedStock": 2.0
+        },
+        {
+          "ingredientCode": "BHN-07",
+          "ingredientName": "Cup Jasuke",
+          "unit": "pcs",
+          "usedStock": 5.0
+        },
+        {
+          "ingredientCode": "BHN-08",
+          "ingredientName": "Sedotan & Kresek",
+          "unit": "pcs",
+          "usedStock": 136.0
+        },
+        {
+          "ingredientCode": "BHN-09",
+          "ingredientName": "Jagung Manis",
+          "unit": "gram",
+          "usedStock": 600.0
+        },
+        {
+          "ingredientCode": "BHN-10",
+          "ingredientName": "Keju Parut & Moza",
+          "unit": "gram",
+          "usedStock": 115.0
+        },
+        {
+          "ingredientCode": "BHN-11",
+          "ingredientName": "Susu Kental Manis",
+          "unit": "ml",
+          "usedStock": 225.0
+        },
+        {
+          "ingredientCode": "BHN-12",
+          "ingredientName": "Bubuk Varian (Milo/Nutrisari/Kopi/Matcha)",
+          "unit": "gram",
+          "usedStock": 375.0
+        },
+        {
+          "ingredientCode": "BHN-13",
+          "ingredientName": "Pangsit Mentah",
+          "unit": "porsi",
+          "usedStock": 0.0
+        },
+        {
+          "ingredientCode": "BHN-14",
+          "ingredientName": "Cilok",
+          "unit": "porsi",
+          "usedStock": 1.0
+        },
+        {
+          "ingredientCode": "BHN-15",
+          "ingredientName": "Gas LPG",
+          "unit": "gram",
+          "usedStock": 715.0
+        }
+      ],
+      "shopeeShare": 0.0071
+    }
+  ]
+}
