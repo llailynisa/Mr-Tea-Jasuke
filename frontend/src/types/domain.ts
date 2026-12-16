@@ -192,6 +192,7 @@ export interface RekapHarian {
 
 export interface Perkiraan {
   untukTanggal: string
+  peringatan: string[]
   versiModel: string
   dibuatPada: string
   sumberData: "asli" | "simulasi" | "campuran"

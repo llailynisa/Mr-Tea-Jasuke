@@ -168,6 +168,7 @@ export interface DailyRecapDto {
 }
 export interface ForecastResultDto {
   targetDate: string
+  warnings?: string[]
   modelVersion?: string
   selectedModel?: string
   metrics?: MetrikModelApi
@@ -548,6 +549,7 @@ export function mapPerkiraan(dto: ForecastResultDto, bahanById?: Map<string, Bah
   const evaluasi = dto.modelComparison ? { model, dampakFitur: mapDampakFitur(dto.modelComparison) } : undefined
   return {
     untukTanggal: dto.targetDate,
+    peringatan: dto.warnings ?? [],
     versiModel: dto.modelVersion ?? dto.selectedModel ?? "n/a",
     dibuatPada: new Date().toISOString(),
     sumberData: "simulasi",
