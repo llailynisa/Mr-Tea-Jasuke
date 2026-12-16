@@ -889,15 +889,22 @@ paths:
       parameters:
         - in: query
           name: date
-          required: false
-          description: Tanggal rekap format YYYY-MM-DD (default hari ini Asia/Jakarta)
+          required: true
+          description: Tanggal rekap wajib dalam format YYYY-MM-DD.
           schema:
             type: string
             format: date
             example: '2026-12-10'
+        - in: query
+          name: ingredientId
+          required: false
+          description: Filter ringkasan untuk satu bahan baku.
+          schema:
+            type: integer
+            minimum: 1
       responses:
         '200':
-          description: Ringkasan stok harian seluruh bahan baku aktif
+          description: Daftar ringkasan stok harian seluruh bahan baku aktif
           content:
             application/json:
               schema:
@@ -906,38 +913,44 @@ paths:
                   - type: object
                     properties:
                       data:
-                        type: object
-                        properties:
-                          date:
-                            type: string
-                            format: date
-                          shiftsCount:
-                            type: integer
-                          items:
-                            type: array
-                            items:
-                              type: object
-                              properties:
-                                ingredientId:
-                                  type: integer
-                                code:
-                                  type: string
-                                name:
-                                  type: string
-                                unit:
-                                  type: string
-                                openingStock:
-                                  type: number
-                                incomingStock:
-                                  type: number
-                                usedStock:
-                                  type: number
-                                expectedStock:
-                                  type: number
-                                physicalStock:
-                                  type: number
-                                difference:
-                                  type: number
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            date:
+                              type: string
+                              format: date
+                            ingredientId:
+                              type: integer
+                            ingredientCode:
+                              type: string
+                            ingredientName:
+                              type: string
+                            unit:
+                              type: string
+                            openingStock:
+                              type: number
+                            incomingStock:
+                              type: number
+                            usedStock:
+                              type: number
+                            closingStockSystem:
+                              type: number
+                            closingStockPhysical:
+                              type: number
+                              nullable: true
+                            difference:
+                              type: number
+                              nullable: true
+                            status:
+                              type: string
+                              enum:
+                                - AMAN
+                                - WASPADA
+                                - KRITIS
+                            dataSource:
+                              type: string
+                              nullable: true
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':

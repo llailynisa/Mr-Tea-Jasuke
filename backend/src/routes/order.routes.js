@@ -15,7 +15,12 @@ const router = Router();
 
 router.use(auth);
 
-router.post('/:id/cancel', validate(cancelOrderSchema), orderController.cancelOrder);
+router.post(
+  '/:id/cancel',
+  requireRole(ROLES.OWNER),
+  validate(cancelOrderSchema),
+  orderController.cancelOrder
+);
 router.post('/', validate(createOrderSchema), orderController.createOrder);
 router.get('/', validate(listOrdersSchema), orderController.getOrders);
 router.get('/:id', validate(orderIdParamSchema), orderController.getOrderById);

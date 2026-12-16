@@ -13,7 +13,6 @@ export async function getStockStatus(_req, res, next) {
     return next(err);
   }
 }
-
 export async function getStockRisk(req, res, next) {
   try {
     const items = await stockService.getStockRisk({ userId: req.user.id });
@@ -82,5 +81,3 @@ export async function getDailyStock(req, res, next) {
     return next(err);
   }
 }
-
-

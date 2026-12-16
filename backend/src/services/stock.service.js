@@ -3,13 +3,7 @@ import env from '../config/env.js';
 import { requestStockRisk } from '../integrations/aiClient.js';
 import ApiError from '../utils/ApiError.js';
 import { buildForecastPayload } from './forecast.service.js';
-import {
-  ERROR_CODES,
-  INFERENCE_TYPES,
-  MOVEMENT_TYPES,
-  ORDER_STATUS,
-  STOCK_STATUS,
-} from '../utils/constants.js';
+import { ERROR_CODES, INFERENCE_TYPES, MOVEMENT_TYPES, ORDER_STATUS, STOCK_STATUS } from '../utils/constants.js';
 import { getJakartaDayRange } from '../utils/date.js';
 import { formatIngredient } from './ingredient.service.js';
 import * as ingredientRepository from '../repositories/ingredient.repository.js';
@@ -30,7 +24,6 @@ export function formatLowStockItem(ingredient) {
     status: formatted.status,
   };
 }
-
 export function formatStockMovement(movement) {
   return {
     id: movement.id,
@@ -217,70 +210,6 @@ export async function listStockMovements({ ingredientId, date, type, page = 1, l
   return {
     items: movements.map(formatStockMovement),
     pagination: { page, limit, total },
-  };
-}
-
-export async function getDailyStockSummary({ date } = {}) {
-  const targetDateStr = date || getJakartaDateString(new Date());
-  const dateObj = new Date(`${targetDateStr}T00:00:00.000Z`);
-
-  const [ingredients, shifts] = await Promise.all([
-    ingredientRepository.findAllActive(),
-    shiftRepository.findByDateDetailed(dateObj),
-  ]);
-
-  const summary = ingredients.map((ing) => {
-    const countsForIng = shifts
-      .map((s) => s.stockCounts.find((sc) => sc.ingredientId === ing.id))
-      .filter(Boolean);
-
-    if (countsForIng.length === 0) {
-      const current = Number(ing.currentStock);
-      return {
-        ingredientId: ing.id,
-        code: ing.code,
-        name: ing.name,
-        unit: ing.unit,
-        openingStock: current,
-        incomingStock: 0,
-        usedStock: 0,
-        expectedStock: current,
-        physicalStock: current,
-        difference: 0,
-      };
-    }
-
-    const openingStock = Number(countsForIng[0].openingStock);
-    const incomingStock = Number(
-      countsForIng.reduce((sum, c) => sum + Number(c.incomingStock), 0).toFixed(2)
-    );
-    const usedStock = Number(
-      countsForIng.reduce((sum, c) => sum + Number(c.usedStock), 0).toFixed(2)
-    );
-    const expectedStock = Number((openingStock + incomingStock - usedStock).toFixed(2));
-    const physicalStock = Number(countsForIng[countsForIng.length - 1].physicalStock);
-    const difference = Number(
-      countsForIng.reduce((sum, c) => sum + Number(c.difference), 0).toFixed(2)
-    );
-
-    return {
-      ingredientId: ing.id,
-      code: ing.code,
-      name: ing.name,
-      unit: ing.unit,
-      openingStock,
-      incomingStock,
-      usedStock,
-      expectedStock,
-      physicalStock,
-      difference,
-    };
-  });
-
-  return {
-    date: targetDateStr,
-    shiftsCount: shifts.length,
-    items: summary,
   };
 }
 

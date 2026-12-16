@@ -16,7 +16,7 @@ const router = Router();
 router.use(auth);
 
 router.get('/', stockController.getStockStatus);
-router.get('/risk', aiLimiter, requireRole(ROLES.OWNER), stockController.getStockRisk);
+router.get('/risk', requireRole(ROLES.OWNER), aiLimiter, stockController.getStockRisk);
 router.get('/low', stockController.getLowStockItems);
 router.post('/incoming', validate(createIncomingStockSchema), stockController.recordIncomingStock);
 router.get(
