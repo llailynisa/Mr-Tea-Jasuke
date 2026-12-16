@@ -2054,7 +2054,7 @@ components:
     ForecastResult:
       type: object
       description: |
-        Perkiraan pemakaian bahan baku harian. predictedQty adalah total pemakaian bahan pada targetDate, sama dengan kolom kebutuhan_besok_aktual pada 5_log_stok_harian_bahan (pemakaian_sistem hari berikutnya). Hanya H+1 yang didukung.
+        Perkiraan pemakaian bahan baku harian. predictedQty adalah total pemakaian bahan pada targetDate, sama dengan kolom kebutuhan_besok_aktual pada 5_log_stok_harian_bahan (pemakaian_sistem hari berikutnya). targetDate harus setelah tanggal terakhir history; jarak lebih dari H+1 tetap diproses dengan warnings.
       properties:
         targetDate:
           type: string
@@ -2063,7 +2063,7 @@ components:
         warnings:
           type: array
           description: |
-            Peringatan non-fatal, mis. riwayat kurang dari 7 hari sehingga fitur lag diambil dari dataset pelatihan. Frontend menampilkannya di halaman Perkiraan Belanja.
+            Peringatan non-fatal, mis. riwayat kurang dari 14 hari sehingga fitur lag diambil dari dataset pelatihan. Frontend menampilkannya di halaman Perkiraan Belanja.
           items:
             type: string
           example: []
@@ -2073,7 +2073,7 @@ components:
         selectedModel:
           type: string
           description: Nama model dari modelComparison yang dipakai untuk predictions
-          example: ridge_lag_dow_channel
+          example: terpilih_per_bahan
         metrics:
           $ref: '#/components/schemas/ModelMetric'
         modelComparison:
@@ -2113,13 +2113,30 @@ components:
                 type: number
                 description: max(0, predictedQty + minStock - currentStock), dihitung FastAPI
                 example: 6102.7
+        skipped:
+          type: array
+          description: Bahan yang tidak ikut diprediksi beserta alasannya
+          items:
+            type: object
+            required: [ingredientId, ingredientCode, reason]
+            properties:
+              ingredientId:
+                type: integer
+                example: 6
+              ingredientCode:
+                type: string
+                example: BHN-06
+              reason:
+                type: string
+                enum: [INSUFFICIENT_HISTORY, MODEL_NOT_FOUND]
+                example: INSUFFICIENT_HISTORY
     ModelMetric:
       type: object
       description: MAE dan RMSE dihitung pada data uji berbasis urutan waktu (tanpa data leakage). Cara agregasi antar bahan didokumentasikan di README AI.
       properties:
         name:
           type: string
-          example: ridge_lag_dow_channel
+          example: terpilih_per_bahan
         type:
           type: string
           enum:
