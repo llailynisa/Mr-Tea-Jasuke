@@ -257,7 +257,7 @@ export async function getOrderById(id) {
 }
 
 /** Batalkan pesanan dan pulihkan persis pemakaian stok yang dicatat saat transaksi awal. */
-export async function cancelOrder(id, userId) {
+export async function cancelOrder(id, userId, reason) {
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
       where: { id },
@@ -273,13 +273,12 @@ export async function cancelOrder(id, userId) {
     if (order.status !== ORDER_STATUS.COMPLETED) {
       throw ApiError.conflict('Pesanan sudah dibatalkan');
     }
-    const orderShift = await tx.shift.findUnique({
-      where: { id: order.shiftId },
-      select: { id: true, status: true, date: true },
-    });
-    if (orderShift?.status === 'CLOSED') {
+    // Ikuti urutan lock shift -> stok yang digunakan order, incoming, dan tutup shift.
+    const shiftLocked = await shiftRepository.lockOpenById(order.shiftId, tx);
+    if (!shiftLocked) {
       throw ApiError.conflict('Pesanan tidak dapat dibatalkan karena shift sudah ditutup');
     }
+    const orderShift = await tx.shift.findUnique({ where: { id: order.shiftId }, select: { date: true } });
 
     const saleMovements = await tx.stockMovement.findMany({
       where: { orderId: id, type: MOVEMENT_TYPES.SALE },
@@ -289,7 +288,12 @@ export async function cancelOrder(id, userId) {
     // Conditional update mencegah dua request bersamaan mengembalikan stok dua kali.
     const changed = await tx.order.updateMany({
       where: { id, status: ORDER_STATUS.COMPLETED },
-      data: { status: ORDER_STATUS.CANCELLED, cancelledAt: new Date() },
+      data: {
+        status: ORDER_STATUS.CANCELLED,
+        cancelledAt: new Date(),
+        cancelledById: userId,
+        cancelReason: reason,
+      },
     });
     if (changed.count !== 1) throw ApiError.conflict('Pesanan sudah dibatalkan');
 

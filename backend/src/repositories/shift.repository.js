@@ -150,6 +150,10 @@ export const updateClosedDetailed = (id, data, tx = prisma) =>
 export const runInTransaction = (callback) =>
   prisma.$transaction(callback, { maxWait: 5000, timeout: 20000 });
 
+// Serialisasi pembukaan shift, termasuk saat belum ada baris OPEN yang bisa dikunci.
+export const lockShiftOpening = (tx) =>
+  tx.$queryRaw`SELECT TRUE AS locked FROM (SELECT pg_advisory_xact_lock(842001)) AS shift_open_lock`;
+
 /**
  * Mengunci baris shift (SELECT-for-update ala UPDATE no-op) hanya jika masih OPEN.
  * Dipanggil di AWAL setiap transaksi yang mengubah stok/omzet shift (order, cancel, barang masuk, tutup shift)

@@ -86,4 +86,14 @@ export const orderIdParamSchema = {
   }),
 };
 
-export const cancelOrderSchema = orderIdParamSchema;
+export const cancelOrderSchema = {
+  ...orderIdParamSchema,
+  body: Joi.object({
+    reason: Joi.string().trim().min(1).max(500).required().messages({
+      'string.empty': 'reason wajib diisi',
+      'string.min': 'reason wajib diisi',
+      'string.max': 'reason maksimal 500 karakter',
+      'any.required': 'reason wajib diisi',
+    }),
+  }),
+};

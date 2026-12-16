@@ -46,7 +46,7 @@ export async function getOrderById(req, res, next) {
 
 export async function cancelOrder(req, res, next) {
   try {
-    const order = await orderService.cancelOrder(Number(req.params.id), req.user.id);
+    const order = await orderService.cancelOrder(Number(req.params.id), req.user.id, req.body.reason);
 
     return sendSuccess(res, {
       message: 'Pesanan berhasil dibatalkan dan stok dikembalikan',

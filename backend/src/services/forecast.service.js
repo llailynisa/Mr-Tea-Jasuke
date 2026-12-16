@@ -26,6 +26,16 @@ export async function buildForecastPayload(historyDays = 14, requestedTargetDate
   const { start } = getJakartaDayRange(startDateStr);
   const { end } = getJakartaDayRange(todayStr);
 
+  // Kontrak AI mensyaratkan minimal satu bahan. Tidak ada data lain yang perlu
+  // diambil jika semua bahan sudah nonaktif.
+  if (activeIngredients.length === 0) {
+    return {
+      targetDate: requestedTargetDate || nextDay,
+      ingredients: [],
+      history: [],
+    };
+  }
+
   // Ambil seluruh mutasi pemakaian (SALE) dan order COMPLETED dalam rentang waktu
   const [saleMovements, orders] = await Promise.all([
     stockRepository.findSaleMovementsInRange(start, end),
@@ -59,10 +69,11 @@ export async function buildForecastPayload(historyDays = 14, requestedTargetDate
     }
   }
 
-  // Susun array history urut tanggal
-  const allDates = Array.from(
-    new Set([...usageByDate.keys(), ...channelQtyByDate.keys()])
-  ).sort();
+  // Kirim seluruh tanggal kalender agar tanggal terakhir selalu hari ini dan
+  // hari tanpa transaksi tetap tercatat sebagai pemakaian nol.
+  const allDates = Array.from({ length: historyDays }, (_, index) =>
+    addDaysToDateString(startDateStr, index)
+  );
 
   const history = allDates.map((dateStr) => {
     const dayUsageMap = usageByDate.get(dateStr) || new Map();
@@ -101,6 +112,20 @@ export async function buildForecastPayload(historyDays = 14, requestedTargetDate
 
 export async function generateForecast({ userId, targetDate }) {
   const requestPayload = await buildForecastPayload(14, targetDate);
+
+  if (requestPayload.ingredients.length === 0) {
+    return {
+      targetDate: requestPayload.targetDate,
+      warnings: ['Tidak ada bahan aktif untuk dibuatkan perkiraan.'],
+      modelVersion: null,
+      selectedModel: null,
+      metrics: null,
+      modelComparison: [],
+      predictions: [],
+      skipped: [],
+      latencyMs: 0,
+    };
+  }
 
   try {
     const { data: aiResponse, latencyMs } = await requestForecast(requestPayload);
