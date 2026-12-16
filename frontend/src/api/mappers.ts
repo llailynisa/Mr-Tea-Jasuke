@@ -580,21 +580,23 @@ export function mapMetrik(m: MetrikModelApi): MetrikModel {
 }
 
 export function mapDampakFitur(comparison: MetrikModelApi[]): DampakFitur[] {
-  const byFeature = new Map<string, { base?: MetrikModelApi; with?: MetrikModelApi }>()
-  for (const m of comparison) {
-    for (const f of m.features ?? []) {
-      const cur = byFeature.get(f) ?? {}
-      if ((m.type ?? "MODEL") === "BASELINE") byFeature.set(f, { ...cur, base: m })
-      else byFeature.set(f, { ...cur, with: m })
-    }
-  }
+  const baseline = comparison.find((m) => (m.type ?? "MODEL") === "BASELINE")
+  const byFeature = new Map<DampakFitur["fitur"], { base?: MetrikModelApi; with?: MetrikModelApi }>()
   const jenisFitur = (fitur: string): DampakFitur["fitur"] =>
     fitur.includes("day_of_week") ? "hari_dalam_minggu" : fitur.includes("channel") || fitur.includes("kanal") ? "kanal" : "lag"
+  for (const m of comparison) {
+    for (const f of m.features ?? []) {
+      const jenis = jenisFitur(f)
+      const cur = byFeature.get(jenis) ?? {}
+      if ((m.type ?? "MODEL") === "BASELINE") byFeature.set(jenis, { ...cur, base: m })
+      else byFeature.set(jenis, { ...cur, with: m })
+    }
+  }
   return [...byFeature.entries()].map(([fitur, v]) => ({
-    fitur: jenisFitur(fitur),
-    maeTanpa: v.base?.mae ?? 0,
+    fitur,
+    maeTanpa: (v.base ?? baseline)?.mae ?? 0,
     maeDengan: v.with?.mae ?? 0,
-    rmseTanpa: v.base?.rmse ?? 0,
+    rmseTanpa: (v.base ?? baseline)?.rmse ?? 0,
     rmseDengan: v.with?.rmse ?? 0,
   }))
 }
