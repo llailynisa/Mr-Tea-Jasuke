@@ -75,10 +75,12 @@ export function useOpeningPreview(enabled = true) {
       ])
       const hariIni = shifts.filter((s) => s.date === tanggal)
       const terakhir = hariIni.sort((a, b) => b.shiftNumber - a.shiftNumber)[0]
-      const berikut = Math.min(3, (terakhir?.shiftNumber ?? 0) + 1)
+      const bisaDibuka = (terakhir?.shiftNumber ?? 0) < 3
+      const berikut = bisaDibuka ? (terakhir?.shiftNumber ?? 0) + 1 : undefined
       return {
         tanggal,
-        namaShiftUsulan: NAMA_SHIFT[berikut - 1] ?? "pagi",
+        namaShiftUsulan: berikut ? NAMA_SHIFT[berikut - 1] : undefined,
+        bisaDibuka,
         sumber: terakhir
           ? {
               shiftId: mapShift(terakhir).id,

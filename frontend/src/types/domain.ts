@@ -113,7 +113,10 @@ export interface Shift {
 
 export interface PratinjauBukaShift {
   tanggal: string
-  namaShiftUsulan: NamaShift
+  /** Shift yang disarankan dibuka. undefined bila semua shift hari ini sudah ditutup. */
+  namaShiftUsulan?: NamaShift
+  /** false saat semua shift 1/2/3 hari ini sudah CLOSED -> form buka shift ditutup. */
+  bisaDibuka: boolean
   sumber: { shiftId: string; nama: NamaShift; tanggal: string; ditutupOleh: string } | null
   stokAwal: { bahanId: string; namaBahan: string; satuan: string; presisi: number; jumlah: number }[]
   shiftTerbuka: Shift | null
