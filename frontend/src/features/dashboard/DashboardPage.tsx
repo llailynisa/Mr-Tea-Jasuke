@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { subDays, parseISO, startOfWeek } from "date-fns"
-import { Calendar, CalendarDays, ChevronDown, ChevronUp, ExternalLink, LayoutDashboard, Loader2, RotateCcw, Settings2, Smartphone, X } from "lucide-react"
+import { parseISO, startOfWeek } from "date-fns"
+import { ExternalLink, LayoutDashboard, Loader2, RotateCcw, Settings2, Smartphone } from "lucide-react"
 import { useRecaps } from "@/api/insights"
 import { EmptyState } from "@/components/feedback/states"
 import { LegendaSkala } from "@/components/shared/LegendaSkala"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { SimulasiBanner } from "@/components/shared/SimulasiBanner"
+import { hitungRentang, presetSah, RentangPicker, type PresetRentang, type RentangWaktu } from "@/components/shared/RentangPicker"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSession } from "@/features/auth/session"
@@ -16,44 +17,15 @@ import { warnaUntuk } from "@/lib/green-scale"
 const BATAS_MS = 90_000
 const KUNCI_PREF = "mrtea-dasbor-pref"
 
-type Preset = "1h" | "7h" | "30h" | "custom"
+type Preset = PresetRentang
 type Agregasi = "total" | "rata"
 type Granularitas = "shift" | "jam" | "harian" | "mingguan"
-
-interface RentangWaktu {
-  from: string
-  to: string
-}
 
 interface PreferensiDasbor {
   preset: Preset
   custom: RentangWaktu | null
   agregasi: Agregasi
   granularitas: Granularitas
-}
-
-function hitungRentang(preset: Preset, custom?: RentangWaktu | null): RentangWaktu {
-  const hariIni = new Date()
-  hariIni.setHours(0, 0, 0, 0)
-  const to = isoTanggal(hariIni)
-
-  if (preset === "custom" && custom?.from && custom?.to) return custom
-
-  let from: Date
-  switch (preset) {
-    case "1h":
-      from = hariIni
-      break
-    case "7h":
-      from = subDays(hariIni, 6)
-      break
-    case "30h":
-      from = subDays(hariIni, 29)
-      break
-    default:
-      from = subDays(hariIni, 6)
-  }
-  return { from: isoTanggal(from), to }
 }
 
 function embedUrl(base: string, from?: string, to?: string): string | null {
@@ -106,7 +78,7 @@ function bacaPreferensi(): PreferensiDasbor {
     if (!mentah) return bawaan
     const p = JSON.parse(mentah) as Partial<PreferensiDasbor>
     return {
-      preset: p.preset === "1h" || p.preset === "7h" || p.preset === "30h" || p.preset === "custom" ? p.preset : bawaan.preset,
+      preset: presetSah(p.preset) ? p.preset : bawaan.preset,
       custom: p.custom?.from && p.custom?.to ? p.custom : null,
       agregasi: p.agregasi === "rata" ? "rata" : "total",
       granularitas:
@@ -128,7 +100,6 @@ export default function DashboardPage() {
   const [kunci, setKunci] = useState(0)
   const [preset, setPreset] = useState<Preset>(awal.preset)
   const [customRange, setCustomRange] = useState<RentangWaktu | null>(awal.custom)
-  const [bukaCustom, setBukaCustom] = useState(false)
   const [agregasi, setAgregasi] = useState<Agregasi>(awal.agregasi)
   const [granularitas, setGranularitas] = useState<Granularitas>(awal.granularitas)
   const [bukaHitungan, setBukaHitungan] = useState(false)
@@ -174,14 +145,6 @@ export default function DashboardPage() {
     return { total, pesanan, selisih, hari, rata }
   }, [rekap.data])
 
-  const terapkanCustom = () => {
-    if (customRange?.from && customRange?.to && customRange.to >= customRange.from) {
-      setPreset("custom")
-      setBukaCustom(false)
-      muatUlangIframe()
-    }
-  }
-
   if (!src)
     return (
       <>
@@ -213,101 +176,15 @@ export default function DashboardPage() {
       {/* Filter Rentang Waktu + Pengaturan Hitungan */}
       <section className="mt-4 rounded-xl border bg-card p-4" aria-labelledby="filter-heading">
         <h2 id="filter-heading" className="sr-only">Filter rentang waktu dasbor</h2>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Preset cepat">
-            {[
-              { value: "1h" as Preset, label: "1 Hari" },
-              { value: "7h" as Preset, label: "7 Hari" },
-              { value: "30h" as Preset, label: "30 Hari" },
-            ].map(({ value, label }) => (
-              <Button
-                key={value}
-                variant={preset === value ? "default" : "outline"}
-                size="sm"
-                className="rounded-full"
-                onClick={() => {
-                  setPreset(value)
-                  setCustomRange(null)
-                  setBukaCustom(false)
-                  muatUlangIframe()
-                }}
-              >
-                {label}
-              </Button>
-            ))}
-            <Button
-              variant={preset === "custom" || bukaCustom ? "default" : "outline"}
-              size="sm"
-              className="rounded-full"
-              onClick={() => setBukaCustom(!bukaCustom)}
-            >
-              {bukaCustom || preset === "custom" ? (
-                <>
-                  <ChevronUp className="mr-1.5 size-3.5" aria-hidden /> Custom
-                </>
-              ) : (
-                <>
-                  <CalendarDays className="mr-1.5 size-3.5" aria-hidden />
-                  <ChevronDown className="ml-1.5 size-3.5" aria-hidden />
-                  Custom
-                </>
-              )}
-            </Button>
-          </div>
-
-          {bukaCustom && (
-            <div className="ml-2 flex flex-wrap items-center gap-2 border-l pl-3" role="group" aria-label="Rentang kustom">
-              <label htmlFor="tgl-mulai" className="sr-only">Tanggal mulai</label>
-              <input
-                id="tgl-mulai"
-                type="date"
-                max={customRange?.to ?? rentang.to}
-                value={customRange?.from ?? rentang.from}
-                onChange={(e) => setCustomRange({ ...(customRange ?? rentang), from: e.target.value })}
-                className="num w-[150px] rounded-md border bg-background px-3 py-1.5 text-sm"
-              />
-              <span className="text-muted-foreground">s/d</span>
-              <label htmlFor="tgl-akhir" className="sr-only">Tanggal akhir</label>
-              <input
-                id="tgl-akhir"
-                type="date"
-                min={customRange?.from ?? rentang.from}
-                max={rentang.to}
-                value={customRange?.to ?? rentang.to}
-                onChange={(e) => setCustomRange({ ...(customRange ?? rentang), to: e.target.value })}
-                className="num w-[150px] rounded-md border bg-background px-3 py-1.5 text-sm"
-              />
-              <Button
-                size="sm"
-                className="rounded-full"
-                disabled={!customRange?.from || !customRange?.to || customRange.to < customRange.from}
-                onClick={terapkanCustom}
-              >
-                Terapkan
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-full"
-                onClick={() => {
-                  setBukaCustom(false)
-                  setCustomRange(null)
-                  setPreset("7h")
-                  muatUlangIframe()
-                }}
-              >
-                <X className="size-3.5" aria-hidden />
-              </Button>
-            </div>
-          )}
-
-          <div className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
-            <Calendar className="size-3.5 shrink-0" aria-hidden />
-            <span className="num">{rentang.from}</span>
-            <span className="mx-1">–</span>
-            <span className="num">{rentang.to}</span>
-          </div>
-        </div>
+        <RentangPicker
+          preset={preset}
+          custom={customRange}
+          onChange={(p, c) => {
+            setPreset(p)
+            setCustomRange(c)
+            muatUlangIframe()
+          }}
+        />
 
         {admin && (
           <div className="mt-3 border-t pt-3">

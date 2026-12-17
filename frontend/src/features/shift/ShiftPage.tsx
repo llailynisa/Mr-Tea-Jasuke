@@ -113,6 +113,24 @@ function BukaShift() {
 
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />
 
+  if (pv?.shiftTerbuka) {
+    const shift = pv.shiftTerbuka
+    return (
+      <>
+        <PageHeader title="Shift masih aktif" description="Tutup shift aktif sebelum membuka shift berikutnya." />
+        <div className="max-w-xl rounded-xl border border-warn/50 bg-warn-muda p-4">
+          <p className="font-semibold">Shift {namaShiftLabel[shift.nama]} masih berjalan</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Dibuka oleh {shift.dibukaOleh.nama} pukul {jam(shift.dibukaPada)}. Shift berikutnya belum dapat dibuka.
+          </p>
+          <Button asChild className="mt-4">
+            <Link to="/shift/tutup">Tutup Shift Aktif</Link>
+          </Button>
+        </div>
+      </>
+    )
+  }
+
   const submit = () => {
     if (!nama || !cek) return
     const nomor = SHIFTS.find((s) => s.nama === nama)?.nomor
