@@ -1,48 +1,89 @@
-/*
-  Warnings:
+DO $$
+BEGIN
+  CREATE TYPE "PriceSource" AS ENUM ('ASLI', 'ASUMSI');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$$;
 
-  - You are about to drop the column `isAssumed` on the `Ingredient` table. All the data in the column will be lost.
-  - You are about to drop the column `isAssumed` on the `MenuItem` table. All the data in the column will be lost.
-  - A unique constraint covering the columns `[code]` on the table `Ingredient` will be added. If there are existing duplicate values, this will fail.
-  - A unique constraint covering the columns `[code]` on the table `MenuItem` will be added. If there are existing duplicate values, this will fail.
-  - Added the required column `code` to the `Ingredient` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `criticalStock` to the `Ingredient` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `defaultOpeningStock` to the `Ingredient` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `code` to the `MenuItem` table without a default value. This is not possible if the table is not empty.
-  - Changed the type of `category` on the `MenuItem` table. No cast exists, the column would be dropped and recreated, which cannot be done if there is data, since the column is required.
+DO $$
+BEGIN
+  CREATE TYPE "MenuCategory" AS ENUM ('MINUMAN_REGULER', 'MINUMAN_JUMBO', 'MINUMAN_VARIAN', 'MINUMAN_VARIAN_JUMBO', 'JASUKE', 'SNACK_MAKANAN', 'LAIN_LAIN');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$$;
 
-*/
--- CreateEnum
-CREATE TYPE "PriceSource" AS ENUM ('ASLI', 'ASUMSI');
+DO $$
+BEGIN
+  CREATE TYPE "RecipeSource" AS ENUM ('ASUMSI_RESEP', 'KONFIRMASI_PIC');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$$;
 
--- CreateEnum
-CREATE TYPE "MenuCategory" AS ENUM ('MINUMAN_REGULER', 'MINUMAN_JUMBO', 'MINUMAN_VARIAN', 'MINUMAN_VARIAN_JUMBO', 'JASUKE', 'SNACK_MAKANAN', 'LAIN_LAIN');
+DO $$
+BEGIN
+  CREATE TYPE "DataSource" AS ENUM ('ASLI', 'ASUMSI', 'SIMULASI');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$$;
 
--- CreateEnum
-CREATE TYPE "RecipeSource" AS ENUM ('ASUMSI_RESEP', 'KONFIRMASI_PIC');
+ALTER TABLE "Ingredient"
+ADD COLUMN "category" TEXT NOT NULL DEFAULT 'Bahan Utama',
+ADD COLUMN "code" TEXT,
+ADD COLUMN "criticalStock" DECIMAL(10,2),
+ADD COLUMN "dataSource" "DataSource" NOT NULL DEFAULT 'ASUMSI',
+ADD COLUMN "defaultOpeningStock" DECIMAL(10,2),
+ADD COLUMN "isActive" BOOLEAN NOT NULL DEFAULT true;
 
--- CreateEnum
-CREATE TYPE "DataSource" AS ENUM ('ASLI', 'ASUMSI', 'SIMULASI');
+UPDATE "Ingredient"
+SET
+  "code" = 'BHN-' || CASE WHEN "id" < 100 THEN LPAD("id"::TEXT, 2, '0') ELSE "id"::TEXT END,
+  "criticalStock" = "minStock" * 0.5,
+  "dataSource" = CASE WHEN "isAssumed" THEN 'ASUMSI'::"DataSource" ELSE 'ASLI'::"DataSource" END,
+  "defaultOpeningStock" = "currentStock";
 
--- AlterTable
-ALTER TABLE "Ingredient" DROP COLUMN "isAssumed",
-ADD COLUMN     "category" TEXT NOT NULL DEFAULT 'Bahan Utama',
-ADD COLUMN     "code" TEXT NOT NULL,
-ADD COLUMN     "criticalStock" DECIMAL(10,2) NOT NULL,
-ADD COLUMN     "dataSource" "DataSource" NOT NULL DEFAULT 'ASUMSI',
-ADD COLUMN     "defaultOpeningStock" DECIMAL(10,2) NOT NULL,
-ADD COLUMN     "isActive" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "Ingredient"
+ALTER COLUMN "code" SET NOT NULL,
+ALTER COLUMN "criticalStock" SET NOT NULL,
+ALTER COLUMN "defaultOpeningStock" SET NOT NULL,
+DROP COLUMN "isAssumed";
 
--- AlterTable
-ALTER TABLE "MenuItem" DROP COLUMN "isAssumed",
-ADD COLUMN     "code" TEXT NOT NULL,
-ADD COLUMN     "priceSource" "PriceSource" NOT NULL DEFAULT 'ASUMSI',
-ADD COLUMN     "recipeSource" "RecipeSource" NOT NULL DEFAULT 'ASUMSI_RESEP',
-DROP COLUMN "category",
-ADD COLUMN     "category" "MenuCategory" NOT NULL;
+ALTER TABLE "MenuItem"
+ADD COLUMN "code" TEXT,
+ADD COLUMN "priceSource" "PriceSource" NOT NULL DEFAULT 'ASUMSI',
+ADD COLUMN "recipeSource" "RecipeSource" NOT NULL DEFAULT 'ASUMSI_RESEP';
 
--- CreateIndex
+UPDATE "MenuItem"
+SET
+  "code" = 'MNU-' || CASE WHEN "id" < 100 THEN LPAD("id"::TEXT, 2, '0') ELSE "id"::TEXT END,
+  "priceSource" = CASE WHEN "isAssumed" THEN 'ASUMSI'::"PriceSource" ELSE 'ASLI'::"PriceSource" END;
+
+ALTER TABLE "MenuItem"
+ALTER COLUMN "category" TYPE "MenuCategory"
+USING (
+  CASE
+    WHEN "category" = 'MINUMAN' AND "name" IN ('Teh Ori (A)', 'Teh Kampul (A)', 'Jeruk Peras (A)', 'Jeruk Nipis (A)')
+      THEN 'MINUMAN_REGULER'
+    WHEN "category" = 'MINUMAN' AND "name" IN ('Teh Ori (B)', 'Teh Kampul (B)', 'Jeruk Peras (B)', 'Jeruk Nipis (B)')
+      THEN 'MINUMAN_JUMBO'
+    WHEN "category" = 'MINUMAN' AND "name" IN ('Nutrisari Ri Tea (A)', 'Soda Gembira (A)', 'Nutrisari (A)', 'Milk Tea (A)', 'Milo (A)', 'Susu Putih (A)', 'Susu Coklat (A)', 'Kopi (A)')
+      THEN 'MINUMAN_VARIAN'
+    WHEN "category" = 'MINUMAN' AND "name" IN ('Nutrisari Ri Tea (B)', 'Soda Gembira (B)', 'Nutrisari (B)', 'Milk Tea (B)', 'Milo (B)', 'Susu Putih (B)', 'Susu Coklat (B)', 'Kopi (B)')
+      THEN 'MINUMAN_VARIAN_JUMBO'
+    WHEN "category" = 'MAKANAN' AND "name" IN ('Pangsit Ayam', 'Pangsit Keju', 'Pangsit Mix', 'Cilok')
+      THEN 'SNACK_MAKANAN'
+    WHEN "category" = 'MAKANAN'
+      THEN 'JASUKE'
+    ELSE "category"
+  END
+)::"MenuCategory";
+
+ALTER TABLE "MenuItem"
+ALTER COLUMN "code" SET NOT NULL,
+DROP COLUMN "isAssumed";
+
 CREATE UNIQUE INDEX "Ingredient_code_key" ON "Ingredient"("code");
-
--- CreateIndex
 CREATE UNIQUE INDEX "MenuItem_code_key" ON "MenuItem"("code");
