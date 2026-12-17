@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand", 
+    "postinstall": "prisma generate"
   },
   "jest": {
     "setupFiles": ["<rootDir>/tests/require-test-database.js"]

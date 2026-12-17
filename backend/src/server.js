@@ -2,8 +2,8 @@ import app from './app.js';
 import env from './config/env.js';
 import prisma from './config/prisma.js';
 
-const server = app.listen(env.port, () => {
-  console.log(`[SERVER] Berjalan di http://localhost:${env.port} (${env.nodeEnv})`);
+const server = app.listen(env.port, '0.0.0.0', () => {
+  console.log(`[SERVER] Berjalan di port ${env.port} (${env.nodeEnv})`);
 });
 
 async function shutdown(signal) {
