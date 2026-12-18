@@ -294,7 +294,7 @@ export default function DashboardPage() {
           src={src}
           title="Dasbor analisis Mr. Tea & Jasuke"
           className="block h-[520px] w-full md:h-[560px]"
-          sandbox="allow-scripts allow-downloads"
+          sandbox="allow-scripts allow-same-origin allow-downloads"
           referrerPolicy="no-referrer"
           onLoad={() => {
             setMuat(false)
