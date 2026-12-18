@@ -27,27 +27,14 @@ describe('Integration Test: Alur Tiga Shift & Rekap Harian (Batch 3)', () => {
     todayStr = getJakartaDateString();
     todayDateObj = getJakartaDateOnly();
 
-    // Bersihkan shift & rekap pada tanggal hari ini agar pengujian 3 shift bersih dari awal
-    await prisma.shift.updateMany({
-      where: { status: 'OPEN' },
-      data: { status: 'CLOSED', closedAt: new Date() },
-    });
-
-    const existingTodayShifts = await prisma.shift.findMany({
-      where: { date: todayDateObj },
-      select: { id: true },
-    });
-    const shiftIds = existingTodayShifts.map((s) => s.id);
-
-    if (shiftIds.length > 0) {
-      await prisma.stockMovement.deleteMany({ where: { shiftId: { in: shiftIds } } });
-      await prisma.orderItem.deleteMany({ where: { order: { shiftId: { in: shiftIds } } } });
-      await prisma.order.deleteMany({ where: { shiftId: { in: shiftIds } } });
-      await prisma.shiftStockCount.deleteMany({ where: { shiftId: { in: shiftIds } } });
-      await prisma.shift.deleteMany({ where: { id: { in: shiftIds } } });
-    }
-
-    await prisma.dailyRecap.deleteMany({ where: { date: todayDateObj } });
+    // Database ini khusus test. Hapus seluruh riwayat agar stok fisik shift lama
+    // tidak menjadi opening stock untuk alur yang sedang diuji.
+    await prisma.stockMovement.deleteMany();
+    await prisma.orderItem.deleteMany();
+    await prisma.order.deleteMany();
+    await prisma.shiftStockCount.deleteMany();
+    await prisma.shift.deleteMany();
+    await prisma.dailyRecap.deleteMany();
 
     activeIngredients = await prisma.ingredient.findMany({
       where: { isActive: true },
