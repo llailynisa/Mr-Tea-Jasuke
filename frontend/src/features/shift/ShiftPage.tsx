@@ -108,10 +108,42 @@ function BukaShift() {
   const [cek, setCek] = useState(false)
 
   useEffect(() => {
-    if (pv && !nama) setNama(pv.namaShiftUsulan)
+    if (pv && !nama) setNama(pv.namaShiftUsulan ?? null)
   }, [pv, nama])
 
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />
+
+  if (pv?.shiftTerbuka) {
+    const shift = pv.shiftTerbuka
+    return (
+      <>
+        <PageHeader title="Shift masih aktif" description="Tutup shift aktif sebelum membuka shift berikutnya." />
+        <div className="max-w-xl rounded-xl border border-warn/50 bg-warn-muda p-4">
+          <p className="font-semibold">Shift {namaShiftLabel[shift.nama]} masih berjalan</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Dibuka oleh {shift.dibukaOleh.nama} pukul {jam(shift.dibukaPada)}. Shift berikutnya belum dapat dibuka.
+          </p>
+          <Button asChild className="mt-4">
+            <Link to="/shift/tutup">Tutup Shift Aktif</Link>
+          </Button>
+        </div>
+      </>
+    )
+  }
+
+  if (pv && !pv.bisaDibuka) {
+    return (
+      <>
+        <PageHeader title="Semua shift hari ini sudah ditutup" description={`Buka shift dimulai pukul ${tanggalPendek(pv.tanggal)}. Tidak ada shift yang bisa dibuka lagi.`} />
+        <div className="max-w-xl rounded-xl border border-ok/50 bg-ok-muda p-4">
+          <p className="font-semibold">Semua shift hari ini sudah ditutup</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Shift Pagi, Siang, dan Malam hari ini sudah selesai. Tidak ada shift lain yang dapat dibuka.
+          </p>
+        </div>
+      </>
+    )
+  }
 
   const submit = () => {
     if (!nama || !cek) return
@@ -208,7 +240,7 @@ function BukaShift() {
                 )
               })}
             </div>
-            {pv && nama && nama !== pv.namaShiftUsulan && (
+            {pv?.namaShiftUsulan && nama && nama !== pv.namaShiftUsulan && (
               <p className="mt-2 text-sm text-warn">Urutan hari ini menyarankan Shift {namaShiftLabel[pv.namaShiftUsulan]}.</p>
             )}
           </fieldset>

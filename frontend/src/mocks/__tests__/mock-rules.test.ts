@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { getDb, resetDb } from "@/mocks/db"
+import { subDays } from "date-fns"
+import { getDb, resetDb, tgl } from "@/mocks/db"
 import { MockHttpError, run } from "@/mocks/handlers"
 
 const req = (method: string, path: string, body?: unknown, token = "mock.2") => ({
@@ -128,6 +129,28 @@ describe("aturan mock meniru backend OpenAPI", () => {
     expect((kosong.body as { code: string }).code).toBe("VALIDATION_ERROR")
     const panjang = gagal(() => run(req("POST", "/chat", { message: "a".repeat(501) })))
     expect((panjang.body as { code: string }).code).toBe("VALIDATION_ERROR")
+  })
+
+  it("menolak membuka shift ketika semua shift hari ini sudah CLOSED", () => {
+    const db = getDb()
+    const tanggal = tgl(new Date())
+    const s1 = db.shifts.find((s) => s.date === tanggal && s.shiftNumber === 1)!
+    run(req("POST", `/shifts/${s1.id}/close`, { counts: db.ingredients.map((b) => ({ ingredientId: b.id, physicalStock: b.currentStock })) }))
+    const s2 = run(req("POST", "/shifts/open", { shiftNumber: 2 })) as { id: number }
+    run(req("POST", `/shifts/${s2.id}/close`, { counts: db.ingredients.map((b) => ({ ingredientId: b.id, physicalStock: b.currentStock })) }))
+    const s3 = run(req("POST", "/shifts/open", { shiftNumber: 3 })) as { id: number }
+    run(req("POST", `/shifts/${s3.id}/close`, { counts: db.ingredients.map((b) => ({ ingredientId: b.id, physicalStock: b.currentStock })) }))
+    const e = gagal(() => run(req("POST", "/shifts/open", { shiftNumber: 3 })))
+    expect((e.body as { code: string }).code).toBe("SHIFT_EXISTS")
+  })
+
+  it("stale shift OPEN dari hari sebelumnya tetap memblokir buka shift", () => {
+    const db = getDb()
+    const s = db.shifts.find((x) => x.status === "OPEN")!
+    const kemarin = tgl(subDays(new Date(), 1))
+    s.date = kemarin
+    const e = gagal(() => run(req("POST", "/shifts/open", { shiftNumber: 1 })))
+    expect((e.body as { code: string }).code).toBe("SHIFT_STILL_OPEN")
   })
 
   it("chat menjawab pertanyaan stok dengan data bahan", () => {
