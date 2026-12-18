@@ -17,16 +17,13 @@ Seed membuat akun demo `owner/owner123` dan `karyawan/karyawan123`. Akun itu han
    - `BOOTSTRAP_USER_USERNAME=namaowner`
    - `BOOTSTRAP_USER_PASSWORD=PasswordUnikMinimal12`
    - `BOOTSTRAP_USER_ROLE=OWNER`
-2. Buka Railway Shell pada Service backend dan jalankan:
+2. Redeploy Service backend agar aplikasi menjalankan bootstrap saat startup.
+3. Periksa log deployment: pastikan muncul `[BOOTSTRAP] Akun berhasil dibuat/diperbarui`.
+4. Hapus kelima variabel bootstrap dari Railway agar password tidak tersimpan sebagai environment variable.
+5. Redeploy sekali lagi, lalu login di frontend dengan username dan password production tersebut.
 
-```bash
-npm run create-production-user
-```
-
-3. Hapus kelima variabel bootstrap dari Railway setelah akun berhasil dibuat.
-4. Login di frontend dengan username dan password production tersebut.
-
-Script juga dapat dijalankan secara lokal dengan mengarahkan `DATABASE_URL` ke database production. Jangan tampilkan atau commit password ke Git.
+Untuk membuat dua akun, redeploy satu kali untuk akun OWNER, ubah variabel menjadi data EMPLOYEE lalu redeploy lagi.
+Jangan commit password ke Git.
 
 ## Test
 

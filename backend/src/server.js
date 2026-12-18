@@ -1,9 +1,22 @@
 import app from './app.js';
 import env from './config/env.js';
 import prisma from './config/prisma.js';
+import bootstrapProductionUser from './services/bootstrap-user.service.js';
 
-const server = app.listen(env.port, '0.0.0.0', () => {
-  console.log(`[SERVER] Berjalan di port ${env.port} (${env.nodeEnv})`);
+let server;
+
+async function start() {
+  await bootstrapProductionUser();
+
+  server = app.listen(env.port, '0.0.0.0', () => {
+    console.log(`[SERVER] Berjalan di port ${env.port} (${env.nodeEnv})`);
+  });
+}
+
+start().catch(async (error) => {
+  console.error('[STARTUP ERROR]', error.message);
+  await prisma.$disconnect();
+  process.exit(1);
 });
 
 async function shutdown(signal) {
