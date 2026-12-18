@@ -1,0 +1,6 @@
+kelas,precision,recall,f1_score,jumlah_data_test
+Aman,1.0,0.8957,0.945,163
+Waspada,0.6667,0.8293,0.7391,41
+Kritis,0.4615,1.0,0.6316,6
+Macro Average,0.7094,0.9083,0.7719,210
+Weighted Average,0.9195,0.8857,0.8958,210
