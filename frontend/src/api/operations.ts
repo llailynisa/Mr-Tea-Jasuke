@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { http } from "@/lib/axios"
+import { isoTanggal } from "@/lib/format"
 import {
   buildOrderPayload,
   buildTutupPayload,
@@ -66,18 +67,20 @@ export function useOpeningPreview(enabled = true) {
   return useQuery({
     queryKey: [...qk.shiftsAll, "opening-preview"] as const,
     queryFn: async (): Promise<PratinjauBukaShift> => {
-      const tanggal = new Date().toISOString().slice(0, 10)
-      const [bahan, shifts] = await Promise.all([
+      const tanggal = isoTanggal(new Date())
+      const [bahan, shifts, shiftTerbuka] = await Promise.all([
         ambilBahan(),
         http.get<ShiftDto[]>("/shifts", { params: { date: tanggal } }).then((r) => r.data),
+        http.get<ShiftDto | null>("/shifts/current").then((r) => (r.data ? mapShift(r.data) : null)),
       ])
       const hariIni = shifts.filter((s) => s.date === tanggal)
       const terakhir = hariIni.sort((a, b) => b.shiftNumber - a.shiftNumber)[0]
-      const berikut = Math.min(3, (terakhir?.shiftNumber ?? 0) + 1)
-      const terbuka = shifts.find((s) => s.status === "OPEN")
+      const bisaDibuka = (terakhir?.shiftNumber ?? 0) < 3
+      const berikut = bisaDibuka ? (terakhir?.shiftNumber ?? 0) + 1 : undefined
       return {
         tanggal,
-        namaShiftUsulan: NAMA_SHIFT[berikut - 1] ?? "pagi",
+        namaShiftUsulan: berikut ? NAMA_SHIFT[berikut - 1] : undefined,
+        bisaDibuka,
         sumber: terakhir
           ? {
               shiftId: mapShift(terakhir).id,
@@ -93,7 +96,7 @@ export function useOpeningPreview(enabled = true) {
           presisi: b.presisi,
           jumlah: b.stokSaatIni,
         })),
-        shiftTerbuka: terbuka ? mapShift(terbuka) : null,
+        shiftTerbuka: shiftTerbuka,
       }
     },
     enabled,

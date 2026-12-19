@@ -32,6 +32,14 @@ if (env.nodeEnv !== 'test') {
 
 app.use(express.json({ limit: '1mb' }));
 
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Mr Tea Jasuke API is running',
+    version: 'v1',
+  });
+});
+
 app.use('/api/v1', apiRoutes);
 
 app.use(notFound);

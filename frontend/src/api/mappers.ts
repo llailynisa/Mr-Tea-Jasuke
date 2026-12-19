@@ -396,7 +396,8 @@ export function mapBarisStokShift(
 
 export interface PratinjauDto {
   tanggal: string
-  shiftNumberUsulan: number
+  shiftNumberUsulan?: number
+  bisaDibuka: boolean
   sumber?: { shiftId: number; shiftNumber: number; date: string; closedByName: string } | null
   stokAwal: { ingredientId: number; name: string; unit: string; quantity: number }[]
   shiftTerbuka?: ShiftDto | null
@@ -405,7 +406,8 @@ export interface PratinjauDto {
 export function mapPratinjau(dto: PratinjauDto): PratinjauBukaShift {
   return {
     tanggal: dto.tanggal,
-    namaShiftUsulan: NAMA_API[String(dto.shiftNumberUsulan)] ?? "pagi",
+    namaShiftUsulan: dto.shiftNumberUsulan != null ? NAMA_API[String(dto.shiftNumberUsulan)] ?? "pagi" : undefined,
+    bisaDibuka: dto.bisaDibuka,
     sumber: dto.sumber
       ? { shiftId: idShift(dto.sumber.shiftId), nama: NAMA_API[String(dto.sumber.shiftNumber)] ?? "pagi", tanggal: dto.sumber.date, ditutupOleh: dto.sumber.closedByName }
       : null,
