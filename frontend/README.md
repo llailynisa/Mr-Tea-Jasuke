@@ -9,13 +9,7 @@ npm install
 npm run dev          # mode mock, tanpa backend
 ```
 
-Buka `http://localhost:5173`. Akun demo (mode mock):
-
-| Peran | Nama pengguna | Kata sandi |
-|---|---|---|
-| Karyawan | `rina` | `demo123` |
-| Karyawan | `dimas` | `demo123` |
-| Pemilik | `pemilik` | `demo123` |
+Buka `http://localhost:5173`. Mode mock (tanpa backend) untuk pengembangan lokal; data disimpan di penyimpanan peramban. Akses demo untuk reviewer diberikan melalui kanal terpisah dan tidak dicatat di sini.
 
 | Perintah | Fungsi |
 |---|---|
