@@ -264,6 +264,10 @@ export interface MenuDtoForApi extends MenuItemDto {
   fotoUrl?: string
 }
 
+function namaMenuUntukUi(nama: string): string {
+  return nama.replace(/\bNutrisari Ri Tea\b/gi, "Nutrisari Tea")
+}
+
 /**
  * Konversi DTO menu ke domain UI. `tersedia` dipaksa true di daftar PoS (keputusan oracle gate):
  * backend tidak mengirim takaran di /menu-items, jadi menghitung ketersediaan per-menu akan N+1
@@ -281,7 +285,7 @@ export function mapMenu(dto: MenuDtoForApi, bahanById?: Map<string, Bahan>): imp
   })
   return {
     id: menuIdFromCode(dto.code, idMenu(dto.id)),
-    nama: dto.name,
+    nama: namaMenuUntukUi(dto.name),
     kategori: kategoriUi(dto.category),
     harga: { toko: dto.price, shopee_food: dto.hargaShopee ?? null },
     aktif: dto.isActive,
@@ -441,7 +445,7 @@ export function mapPesanan(dto: OrderDto, menuNama?: Record<string, string>): Pe
     const m = menuNama?.[String(it.menuItemId)] ?? it.menuName ?? ""
     return {
       menuId: idMenu(it.menuItemId),
-      namaMenu: m,
+      namaMenu: namaMenuUntukUi(m),
       jumlah: it.quantity,
       hargaSatuan: it.unitPrice,
       subtotal: it.subtotal,
@@ -502,7 +506,7 @@ export function mapRekapHarian(d: DailyRecapDto, shifts: ShiftDto[], bahanById?:
     .map((s) => mapRekapShift(s, bahanById))
   const menuTerjual = (d.topMenu ?? []).map((m) => ({
     menuId: menuIdFromCode(m.menuItemId),
-    namaMenu: m.name,
+    namaMenu: namaMenuUntukUi(m.name),
     jumlah: m.totalQty,
     omzet: m.totalRevenue,
   }))

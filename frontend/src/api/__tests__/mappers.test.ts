@@ -66,6 +66,17 @@ describe("OpenAPI boundary mappers", () => {
     })
   })
 
+  it("menormalkan ejaan lama nama menu untuk tampilan frontend", () => {
+    const raw = {
+      id: 5,
+      name: "Nutrisari Ri Tea (A)",
+      category: "MINUMAN_VARIAN",
+      price: 6000,
+      isActive: true,
+    }
+    expect(mapMenu(raw).nama).toBe("Nutrisari Tea (A)")
+  })
+
   it("memetakan mutasi stok dengan prefix mv- dan b-", () => {
     const raw = {
       id: 11,

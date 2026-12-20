@@ -64,6 +64,7 @@ Salin `.env.example` menjadi `.env.local`. Variabel `VITE_` ikut ke bundle, jang
 
 Mock aktif bila `VITE_USE_MOCK=true`. Data tersimpan di `localStorage` peramban.
 
+
 ## Tampilan
 
 Aplikasi memakai dua tema penuh: Mode Terang sebagai bawaan saat pertama kali dibuka dan Mode Gelap berkontras tinggi. Toggle ada di `src/components/PilihTema.tsx`; pilihan disimpan di `localStorage` dengan kunci berversi, sehingga preferensi lama otomatis kembali ke Mode Terang. Tema tidak mengikuti `prefers-color-scheme` kecuali pengguna memilih "Sistem".

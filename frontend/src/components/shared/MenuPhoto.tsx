@@ -1,4 +1,4 @@
-import { fotoMenu } from "@/lib/foto-menu"
+import { fotoMenuCandidates } from "@/lib/foto-menu"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
 import type { KategoriMenu } from "@/types/domain"
@@ -12,15 +12,19 @@ interface Props {
   className?: string
 }
 
-export function MenuPhoto({ id, fotoUrl, kategori, nama: _nama, className }: Props) {
-  const [gagal, setGagal] = useState(false)
-  const src = fotoMenu({ id, fotoUrl, kategori })
-  const ilustrasiAi = gagal || !src || src?.startsWith("/menu/")
-  const tampilIlustrasi = !src || gagal
+export function MenuPhoto({ id, fotoUrl, kategori, nama, className }: Props) {
+  const candidates = fotoMenuCandidates({ id, fotoUrl, kategori, nama })
+  const candidatesKey = candidates.join("|")
+  const [gagalState, setGagalState] = useState<{ key: string; count: number }>()
+  const gagal = gagalState?.key === candidatesKey ? gagalState.count : 0
+  const src = candidates[gagal]
+  const habis = candidates.length > 0 && !src
+  const ilustrasiAi = habis || candidates.length === 0 || (!fotoUrl && id?.startsWith("m-"))
+  const tampilIlustrasi = !src
 
   return (
     <div className={cn("relative aspect-[4/3] overflow-hidden rounded-lg bg-muted", className)}>
-      {src && !gagal && (
+      {src && (
         <img
           src={src}
           alt=""
@@ -29,7 +33,7 @@ export function MenuPhoto({ id, fotoUrl, kategori, nama: _nama, className }: Pro
           width={640}
           height={480}
           className="size-full object-cover"
-          onError={() => setGagal(true)}
+          onError={() => setGagalState({ key: candidatesKey, count: gagal + 1 })}
         />
       )}
       {tampilIlustrasi && <KategoriIlustrasi kategori={kategori} className="size-full" />}

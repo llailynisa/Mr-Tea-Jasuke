@@ -30,6 +30,14 @@ describe("MenuPhoto", () => {
     expect(screen.getByText("Ilustrasi AI")).toBeInTheDocument()
   })
 
+  it("mencoba format foto berikutnya sebelum memakai ilustrasi fallback", () => {
+    render(<MenuPhoto id="MNU-123456" kategori="teh" nama="Teh Lemon" />)
+    const img = containerImg()
+    expect(img).toHaveAttribute("src", "/menu/teh-lemon.webp")
+    fireEvent.error(img)
+    expect(containerImg()).toHaveAttribute("src", "/menu/teh-lemon.jpg")
+  })
+
   it("tanpa label Ilustrasi AI untuk foto dari backend", () => {
     render(<MenuPhoto fotoUrl="https://cdn.example.com/foto.jpg" kategori="teh" nama="Teh" />)
     expect(containerImg()).toHaveAttribute("src", "https://cdn.example.com/foto.jpg")
